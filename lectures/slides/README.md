@@ -2,6 +2,11 @@
 
 Lecture materials are grouped by topic.
 
+## `pde-constrained-optimization/`
+
+- Lecture 1, formulation and direct sensitivities:
+  [PDF](pde-constrained-optimization/chapter13_pde_optimization_lecture01.pdf) · [LaTeX](pde-constrained-optimization/chapter13_pde_optimization_lecture01.tex).
+
 ## `transient-fem/`
 
 - Lecture 1, heat conduction through spatial discretization and the theta method:
