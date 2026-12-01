@@ -6,7 +6,8 @@ date: "29 November, 2026"
 format:
   html:
     embed-resources: true
-    format-links:
+    format-links: false
+    other-links:
       - text: PDF
         href: ../assignment-07.pdf
         icon: file-pdf
@@ -16,8 +17,9 @@ format:
 Show the main steps in each derivation.
 
 Submit the written derivations and algorithm for Problem 1, and the completed
-notebook for Problem 2 with code, outputs, and answers. Before submitting the
-notebook, restart its kernel and run all cells in order.
+notebook for Problem 2 with code, outputs, and answers. Name the notebook
+`lastname_assignment07.ipynb`. Before submitting it, restart its kernel and
+run all cells in order.
 
 # Transient linear elasticity {.problem marks="40"}
 
@@ -191,184 +193,118 @@ Your algorithm must specify:
 
 Pseudocode is sufficient.
 
-# Ultrasonic inspection of a metal specimen {.problem marks="60"}
+# Transient bending of a cantilever beam {.problem marks="60"}
 
-A bonded transducer applies a short traction pulse to a specimen and records
-the returning motion on the same boundary segment. Determine whether the
-specified circular void produces a signal change that can be distinguished
-from the intact response. Check that your conclusion persists when the time
-step and mesh are refined.
+Create a new FEniCSx notebook implementing the method from Problem 1.
+You may use the [heat notebook](https://github.com/CEADpx/finite-element-methods/blob/main/notebooks/transient/heat_theta.ipynb)
+and the [Assignment 5 elasticity notebook](https://github.com/CEADpx/finite-element-methods/blob/main/assignments/assignment-05/notebooks/problem1.ipynb)
+as references.
 
-Use the student notebook
-[problem2.ipynb](https://github.com/CEADpx/finite-element-methods/blob/main/assignments/assignment-07/notebooks/problem2.ipynb). It supplies mesh loading,
-constitutive equations, and plotting routines. Implement the variational
-forms and time stepping using Problem 1, the
-[heat notebook](https://github.com/CEADpx/finite-element-methods/blob/main/notebooks/transient/heat_theta.ipynb), and the
-[earlier elasticity notebook](https://github.com/CEADpx/finite-element-methods/blob/main/assignments/assignment-05/notebooks/problem1.ipynb).
-Use the repository's
-[finite-elements environment](https://github.com/CEADpx/finite-element-methods/blob/main/environment/README.md).
+## Problem
 
-## Specimens, material, and loading
+A rectangular beam is clamped at its left end and carries a downward traction
+at its right end. The traction increases linearly from zero and is then held
+constant.
 
-![The transmitter and receiver share the orange segment. The blue right edge is fixed. The other boundaries, including the void surface, are traction-free. Diagram coordinates are in mm.](figures/specimens.svg){width="100%"}
+![Beam geometry and boundary conditions. Coordinates are in metres.](figures/beam.svg){width="90%"}
 
-All computations use SI units. The intact and defective domains are
+Use the domain and boundary portions
 
 $$
-\Om_{\mathrm I}=(0,0.16)\times(0,0.08),
-\qquad
-\Om_{\mathrm V}=\Om_{\mathrm I}
-\setminus\overline{B_{0.012}((0.075,0.04))},
+\Om=(0,L)\times(0,H),\qquad L=1\ \mathrm m,\quad H=0.2\ \mathrm m,
 $$
 
-where $B_r(\bx_c)$ denotes the disk of radius $r$ centered at $\bx_c$.
-Use a two-dimensional **plane-strain** model: displacement has no out-of-plane
-component and does not vary in the out-of-plane direction. Take
+$$
+\Gam_u=\{0\}\times(0,H),\qquad
+\Gam_L=\{L\}\times(0,H),\qquad
+\Gam_f=\partial\Om\setminus(\Gam_u\cup\Gam_L).
+$$
+
+Use a plane-stress model with
 
 $$
 E=70\times10^9\ \mathrm{Pa},\qquad
-\nu=0.33,\qquad
+\nu=0.3,\qquad
 \rho=2700\ \mathrm{kg/m^3},
 $$
 
-and
-
 $$
-\bsig(\bu)=2\mu\beps(\bu)+\lambda\tr(\beps(\bu))\bI,
-\qquad
+\bsig(\bu)=2\mu\beps(\bu)
++\lambda_{\mathrm{ps}}\tr(\beps(\bu))\bI,\qquad
 \mu=\frac{E}{2(1+\nu)},\qquad
-\lambda=\frac{E\nu}{(1+\nu)(1-2\nu)},
+\lambda_{\mathrm{ps}}=\frac{E\nu}{1-\nu^2}.
 $$
 
-where $\bI$ is the $2\times2$ identity tensor.
-
-For either specimen, define
-
-$$
-\Gam_u=\{0.16\}\times(0,0.08),
-\qquad
-\Gam_p=\{0\}\times(0.02,0.06),
-\qquad
-\Gam_f=\partial\Om\setminus(\Gam_u\cup\Gam_p).
-$$
-
-The receiver segment is $\Gam_r=\Gam_p$.
-For $0<t\le t_f=45\ \mu\mathrm s$, solve
+For $0<t\le t_f=0.004\ \mathrm s$, the governing equations and boundary
+conditions are
 
 $$
 \begin{aligned}
 \rho\ddot{\bu}-\divg\bsig(\bu)&=\bm0&&\text{in }\Om,\\
 \bu&=\bm0&&\text{on }\Gam_u,\\
-\bsig(\bu)\bn&=p(t)\bm e_1&&\text{on }\Gam_p,\\
+\bsig(\bu)\bn&=(0,-p(t))^T&&\text{on }\Gam_L,\\
 \bsig(\bu)\bn&=\bm0&&\text{on }\Gam_f,
 \end{aligned}
-\qquad \bm e_1=(1,0)^T,
-$$ {#eq-a7-ultrasonic-strong}
+$$ {#eq-a7-beam-strong}
 
-with initial conditions $\bu(\bx,0)=\dot{\bu}(\bx,0)=\bm0$.
-The pulse is
+with $\bu(\bx,0)=\dot{\bu}(\bx,0)=\bm0$. The prescribed traction magnitude is
 
 $$
 p(t)=
 \begin{cases}
-p_0\sin(2\pi t/\tau)\sin^2(\pi t/\tau),&0\le t\le\tau,\\
-0,&t>\tau,
+p_0t/t_r,&0\le t\le t_r,\\
+p_0,&t>t_r,
 \end{cases}
 \qquad
-p_0=10^6\ \mathrm{Pa},\quad \tau=10\ \mu\mathrm s.
-$$ {#eq-a7-pulse}
-
-Four triangular meshes are supplied in the assignment's
-[meshes folder](https://github.com/CEADpx/finite-element-methods/tree/main/assignments/assignment-07/meshes): intact and void meshes at coarse and fine
-resolutions. Do not generate a new mesh.
-Use continuous $P_1$ displacement fields and the mass form $m$ derived in
-Problem 1. Do not replace the assembled mass matrix by a diagonal matrix.
-
-Central difference requires $\Delta t<2/\omega_{\max}$, where
-$\omega_{\max}$ is the largest natural angular frequency of the FE system.
-Conservative limits for the supplied mesh pairs are
-$0.118\ \mu\mathrm s$ for the coarse pair and
-$0.089\ \mu\mathrm s$ for the fine pair.
-Use the time steps specified below.
-
-## Receiver signal and detection criterion
-
-Let $u_{h,1}$ be the horizontal displacement component. The receiver signal
-is the average horizontal velocity on $\Gam_r$. Compute it at $t_n$ from
-
-$$
-s_h^n=\frac{1}{|\Gam_r|}
-\int_{\Gam_r}
-\frac{u_{h,1}^{n+1}-u_{h,1}^{n-1}}{2\Delta t}\,\ds,
-\qquad
-|\Gam_r|=0.04\ \mathrm m,
-$$ {#eq-a7-receiver}
-
-for $n=1,\ldots,N_t-1$, with $s_h^0=0$.
-This value belongs to $t_n$, although its calculation uses the new
-displacement at $t_{n+1}$.
-
-Denote the intact and void signals by $s_{\mathrm I}^n$ and $s_{\mathrm V}^n$.
-Use the intact **coarse-mesh** signal at $\Delta t=0.05\ \mu\mathrm s$,
-denoted by $s_{\mathrm{I,ref}}^n$, to define one reference amplitude for all
-comparisons:
-
-$$
-S_{\mathrm{inc}}=\max_{0\le t_n\le\tau}|s_{\mathrm{I,ref}}^n|.
+p_0=10^5\ \mathrm{Pa},\quad t_r=0.0005\ \mathrm s.
 $$
 
-For each intact/void pair computed on the same mesh level and time grid,
-calculate
+Measure the average downward displacement of the loaded end:
 
 $$
-D=\frac{
-\displaystyle\max_{18\ \mu\mathrm s\le t_n\le40\ \mu\mathrm s}
-|s_{\mathrm V}^n-s_{\mathrm I}^n|}
-{S_{\mathrm{inc}}}.
-$$ {#eq-a7-detection}
+\delta_h(t_n)=-\frac1H\int_{\Gam_L}u_{h,2}(\bx,t_n)\,\ds,
+$$ {#eq-a7-beam-deflection}
 
-For this assignment, take the void to be detectable if $D\ge0.05$.
+where $u_{h,2}$ is the vertical displacement component.
 
-## 1. Implement the central-difference solver (30 marks)
+## 1. Mesh, space, and boundary conditions (10 marks)
 
-Complete the notebook's mass and elastic forms and its simulation routine.
-Implement the time-step forms, initialization, and algorithm derived in
-Problem 1. Update the prescribed traction at the correct time level.
-Record the receiver signal using @eq-a7-receiver.
+Create a uniform rectangular grid with 20 subdivisions along the length and
+4 along the height. Split each rectangle into two triangles using
+$\texttt{mesh.DiagonalType.right}$. Use continuous $P_1$
+vector fields and impose the prescribed displacement. Plot the mesh with the
+clamped and loaded edges identified. Report the number of elements and the
+number of displacement DOFs, including prescribed DOFs.
 
-First solve both coarse specimens with $\Delta t=0.10\ \mu\mathrm s$.
-Plot the two receiver histories together from $0$ to $t_f-\Delta t$.
+## 2. Variational forms (15 marks)
 
-## 2. Check the time step (10 marks)
+Implement $m$, $a_{\mathrm{el}}$, and $\ell_{\mathrm{el}}$ for
+@eq-a7-beam-strong, followed by the time-step forms $A$ and $L_n$ from
+Problem 1. Use the mass form without replacing its matrix by a diagonal
+matrix.
 
-Repeat both coarse-specimen calculations with
-$\Delta t=0.05\ \mu\mathrm s$.
-For each specimen, overlay the two signals over $18$--$40\ \mu\mathrm s$.
-Report their largest absolute difference in this interval divided by
-$S_{\mathrm{inc}}$.
-You may use $\texttt{np.interp}$ to evaluate the smaller-time-step signal
-at the sample times of the larger-time-step signal.
+## 3. Initialization and time stepping (20 marks)
 
-## 3. Check the mesh (10 marks)
+Implement the first-step initialization and central-difference algorithm
+from Problem 1. Use $\Delta t=2\times10^{-6}\ \mathrm s$ and advance to
+$t_f$. Record $\delta_h(t_n)$ at every displacement time level, including
+$t_0$ and $t_1$. The specified time step is stable for this mesh.
 
-Solve both fine specimens with $\Delta t=0.05\ \mu\mathrm s$.
-On one plot, compare $s_{\mathrm V}-s_{\mathrm I}$ for the coarse and fine
-mesh pairs over $18$--$40\ \mu\mathrm s$, using the
-$0.05\ \mu\mathrm s$ runs for both.
-Report the largest absolute difference between these two curves divided
-by $S_{\mathrm{inc}}$.
+## 4. Results (10 marks)
 
-Using the supplied plotting routine, show $u_{h,1}$ for both fine
-specimens at $10$, $20$, and $30\ \mu\mathrm s$.
-Use the same color scale for all six panels.
+Plot $\delta_h$ against time. Plot the vertical displacement field at
+$t=0.001$, $0.002$, and $0.004\ \mathrm s$, using one color scale.
+Report $\delta_h(t_f)$ and the largest value of $\delta_h(t_n)$ over the
+computed time levels, both in mm.
 
-## 4. Assess whether the void is detectable (10 marks)
+## 5. Time-step comparison (5 marks)
 
-Tabulate $D$ for the coarse pair at each time step and the fine pair at
-$0.05\ \mu\mathrm s$. State whether each case meets the detection criterion.
-Compare the signal change caused by the void with the changes caused by
-time-step and mesh refinement. Explain whether the numerical results
-support the same detection conclusion.
+Repeat the calculation with $\Delta t=10^{-6}\ \mathrm s$ on the same mesh.
+Overlay the two displacement histories and tabulate the final and largest
+displacements for both time steps. Report the relative change in final
+displacement as
 
-In the displacement plots, identify the change in wave propagation caused
-by the void that accounts for the returning signal.
+$$
+\frac{|\delta_{h,\Delta t}(t_f)-\delta_{h,\Delta t/2}(t_f)|}
+{|\delta_{h,\Delta t/2}(t_f)|}.
+$$

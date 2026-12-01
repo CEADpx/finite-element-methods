@@ -10,12 +10,12 @@
 
 Assignment 7 develops the variational formulation, central-difference time
 discretization, finite element equations, and time-stepping algorithm for
-transient linear elasticity. Its second problem uses ultrasonic receiver
-signals to distinguish an intact specimen from one containing a void.
-The [student notebook](assignment-07/notebooks/problem2.ipynb) supplies mesh
-loading and plotting; students implement the forms and time loop and check
-the effect of the time step and mesh. The four meshes are supplied in
-[`assignment-07/meshes/`](assignment-07/meshes/).
+transient linear elasticity. In its second problem, students create their own
+FEniCSx notebook to simulate a cantilever beam under a time-dependent end
+traction. They construct a rectangular mesh, implement the forms and central
+difference method, and report end displacements and a time-step comparison.
+Submit the written theory solution and an executed notebook; no starter
+notebook is supplied.
 
 Assignment 6 is a notebook-only nonlinear finite element project. Students
 write the residual and tangent in UFL, compare four and eight load steps,
