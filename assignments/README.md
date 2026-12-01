@@ -6,6 +6,16 @@
 - [Assignment 4: Finite Element Computation in One and Two Dimensions](assignment-04/assignment-04.qmd)
 - [Assignment 5: Adaptive Refinement of a Mounting Bracket](assignment-05/notebooks/problem1.ipynb)
 - [Assignment 6: Identify a Silicone Material by Indentation](assignment-06/notebooks/problem1.ipynb)
+- [Assignment 7: Transient FEM](assignment-07/assignment-07.qmd)
+
+Assignment 7 develops the variational formulation, central-difference time
+discretization, finite element equations, and time-stepping algorithm for
+transient linear elasticity. Its second problem uses ultrasonic receiver
+signals to distinguish an intact specimen from one containing a void.
+The [student notebook](assignment-07/notebooks/problem2.ipynb) supplies mesh
+loading and plotting; students implement the forms and time loop and check
+the effect of the time step and mesh. The four meshes are supplied in
+[`assignment-07/meshes/`](assignment-07/meshes/).
 
 Assignment 6 is a notebook-only nonlinear finite element project. Students
 write the residual and tangent in UFL, compare four and eight load steps,
@@ -43,7 +53,7 @@ the example above as `Problem 1 (10 marks): Sequences and limits`. Move the
 entire problem section when reordering problems; the displayed numbers update
 automatically in both HTML and PDF.
 
-Assignments 1-4 have their own folders holding a `.qmd` source, rendered PDF
+Assignments 1-4 and 7 have their own folders holding a `.qmd` source, rendered PDF
 and any notebooks. Assignments 5 and 6 are notebook-only and do not need Quarto
 rendering. Render the `.qmd` assignments from the repository root with
 

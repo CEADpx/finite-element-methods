@@ -1,0 +1,374 @@
+---
+title: "Assignment 7: Transient FEM"
+subtitle: "ME/BME 736 — Advanced Finite Element Methods"
+author: "Prashant K. Jha"
+date: "29 November, 2026"
+format:
+  html:
+    embed-resources: true
+    format-links:
+      - text: PDF
+        href: ../assignment-07.pdf
+        icon: file-pdf
+  pdf: default
+---
+
+Show the main steps in each derivation.
+
+Submit the written derivations and algorithm for Problem 1, and the completed
+notebook for Problem 2 with code, outputs, and answers. Before submitting the
+notebook, restart its kernel and run all cells in order.
+
+# Transient linear elasticity {.problem marks="40"}
+
+## Governing equations, boundary conditions, and initial conditions
+
+Let $\Om\subset\R^d$, $d=2$ or $3$, be a bounded Lipschitz domain occupied
+by a linear elastic body. Its boundary is divided into a
+prescribed-displacement portion $\Gam_u$ and a prescribed-traction portion
+$\Gam_t$, with
+
+$$
+\partial\Om=\overline{\Gam_u}\cup\overline{\Gam_t},
+\qquad
+\Gam_u\cap\Gam_t=\varnothing.
+$$
+
+The displacement is $\bu(\bx,t)$. Define its velocity and acceleration by
+
+$$
+\dot{\bu}:=\frac{\partial\bu}{\partial t},
+\qquad
+\ddot{\bu}:=\frac{\partial^2\bu}{\partial t^2}.
+$$
+
+The infinitesimal strain and stress are
+
+$$
+\beps(\bu)=\frac12\left(\grad\bu+(\grad\bu)^T\right),
+\qquad
+\bsig(\bu)=\mathbb C:\beps(\bu),
+$$
+
+where $\mathbb C$ is a given, time-independent elasticity tensor with the
+usual elastic symmetries. The density $\rho>0$ is constant.
+
+For a given final time $t_f>0$, the governing equation and boundary
+conditions for $0<t\le t_f$ are
+
+$$
+\begin{aligned}
+\rho\ddot{\bu}-\divg\bsig(\bu)
+&=\rho\bb(\bx,t)&&\text{in }\Om,\\
+\bu&=\bm 0&&\text{on }\Gam_u,\\
+\bsig(\bu)\bn&=\overline{\bt}(\bx,t)&&\text{on }\Gam_t.
+\end{aligned}
+$$ {#eq-a7-strong}
+
+Here $\bb$ is the prescribed body force per unit mass,
+$\overline{\bt}$ is the prescribed traction, and $\bn$ is the outward unit
+normal.
+
+The initial conditions are
+
+$$
+\bu(\bx,0)=\bu_0(\bx),
+\qquad
+\dot{\bu}(\bx,0)=\bv_0(\bx).
+$$ {#eq-a7-initial-data}
+
+The prescribed initial displacement and velocity vanish on $\Gam_u$.
+Assume sufficient regularity for the following derivations.
+
+## 1. Spatial variational formulation
+
+Define the spatial trial and test spaces. Starting from
+@eq-a7-strong, derive the variational equation
+
+$$
+m(\ddot{\bu},\bv)+a_{\mathrm{el}}(\bu,\bv)
+=\ell_{\mathrm{el}}(t;\bv).
+$$ {#eq-a7-variational}
+
+Give the integrals defining the mass form $m$, elastic bilinear form
+$a_{\mathrm{el}}$, and load functional $\ell_{\mathrm{el}}$.
+Show the boundary integral arising from integration by parts and explain
+how the boundary conditions are used.
+
+## 2. Central-difference time discretization
+
+Let
+
+$$
+t_n=n\Delta t,\qquad n=0,\ldots,N_t,\qquad
+N_t\Delta t=t_f,\qquad N_t\ge2,
+$$
+
+where $\Delta t>0$ is constant. Let $\bu^n(\bx)$ approximate
+$\bu(\bx,t_n)$. Space has not yet been discretized.
+
+Use the central-difference approximation
+
+$$
+\ddot{\bu}(\bx,t_n)
+\approx
+\frac{\bu^{n+1}(\bx)-2\bu^n(\bx)+\bu^{n-1}(\bx)}
+{\Delta t^2}.
+$$ {#eq-a7-central-difference}
+
+Substitute @eq-a7-central-difference into @eq-a7-variational at $t_n$,
+for $n=1,\ldots,N_t-1$. Rearrange the result so that only terms involving
+the unknown $\bu^{n+1}$ remain on the left.
+
+## 3. FE approximation of the time-step problem
+
+Use a fixed mesh and continuous, piecewise-linear displacement fields.
+Define the FE space $\Vhzero$, including the prescribed-displacement
+condition.
+
+Apply the FE approximation to the time-discrete equation obtained in
+Task 2. Given $\bu_h^n$ and $\bu_h^{n-1}$, write the problem for the
+unknown $\bu_h^{n+1}$ as
+
+$$
+A(\bu_h^{n+1},\bv_h)=L_n(\bv_h)
+\qquad\forall\bv_h\in\Vhzero.
+$$ {#eq-a7-fe-time-step}
+
+Give explicit expressions for $A$ and $L_n$ in terms of $m$,
+$a_{\mathrm{el}}$, and $\ell_{\mathrm{el}}$.
+
+Using scalar nodal basis functions $\phi_i$, write
+
+$$
+\bu_h^n(\bx)=\sum_{i=1}^{N_n}\phi_i(\bx)\bm U_i^n,
+$$
+
+where $N_n$ is the number of nodes and $\bm U_i^n\in\R^d$ contains the
+displacement coefficients at node $i$.
+
+Let $\bU^n$ collect the free displacement coefficients. Obtain the
+corresponding matrix equation for $\bU^{n+1}$, and define the mass matrix,
+stiffness matrix, and load vector.
+
+### First-step formula provided
+
+Let $\bu_h^0$ and $\bv_h^0$ be FE approximations of the initial displacement
+and velocity, both belonging to $\Vhzero$. Find the initial acceleration
+$\bm a_h^0\in\Vhzero$ from
+
+$$
+m(\bm a_h^0,\bv_h)
+=\ell_{\mathrm{el}}(0;\bv_h)
+-a_{\mathrm{el}}(\bu_h^0,\bv_h)
+\qquad\forall\bv_h\in\Vhzero.
+$$ {#eq-a7-initial-acceleration}
+
+Then set
+
+$$
+\bu_h^1=\bu_h^0+\Delta t\,\bv_h^0
++\frac{\Delta t^2}{2}\bm a_h^0.
+$$ {#eq-a7-first-step}
+
+## 4. Time-stepping algorithm
+
+After initialization, the displacement fields at $t_0=0$ and
+$t_1=\Delta t$ are available.
+
+Write an algorithm for computing
+
+$$
+\bu_h^2,\bu_h^3,\ldots,\bu_h^{N_t}.
+$$
+
+Your algorithm must specify:
+
+1. For the computation of $\bu_h^2$, what is unknown, which displacement
+   fields are known, and when the prescribed loads are evaluated.
+2. The linear variational problem solved at each subsequent step.
+3. How the stored displacement fields are updated after each solve.
+
+Pseudocode is sufficient.
+
+# Ultrasonic inspection of a metal specimen {.problem marks="60"}
+
+A bonded transducer applies a short traction pulse to a specimen and records
+the returning motion on the same boundary segment. Determine whether the
+specified circular void produces a signal change that can be distinguished
+from the intact response. Check that your conclusion persists when the time
+step and mesh are refined.
+
+Use the student notebook
+[problem2.ipynb](https://github.com/CEADpx/finite-element-methods/blob/main/assignments/assignment-07/notebooks/problem2.ipynb). It supplies mesh loading,
+constitutive equations, and plotting routines. Implement the variational
+forms and time stepping using Problem 1, the
+[heat notebook](https://github.com/CEADpx/finite-element-methods/blob/main/notebooks/transient/heat_theta.ipynb), and the
+[earlier elasticity notebook](https://github.com/CEADpx/finite-element-methods/blob/main/assignments/assignment-05/notebooks/problem1.ipynb).
+Use the repository's
+[finite-elements environment](https://github.com/CEADpx/finite-element-methods/blob/main/environment/README.md).
+
+## Specimens, material, and loading
+
+![The transmitter and receiver share the orange segment. The blue right edge is fixed. The other boundaries, including the void surface, are traction-free. Diagram coordinates are in mm.](figures/specimens.svg){width="100%"}
+
+All computations use SI units. The intact and defective domains are
+
+$$
+\Om_{\mathrm I}=(0,0.16)\times(0,0.08),
+\qquad
+\Om_{\mathrm V}=\Om_{\mathrm I}
+\setminus\overline{B_{0.012}((0.075,0.04))},
+$$
+
+where $B_r(\bx_c)$ denotes the disk of radius $r$ centered at $\bx_c$.
+Use a two-dimensional **plane-strain** model: displacement has no out-of-plane
+component and does not vary in the out-of-plane direction. Take
+
+$$
+E=70\times10^9\ \mathrm{Pa},\qquad
+\nu=0.33,\qquad
+\rho=2700\ \mathrm{kg/m^3},
+$$
+
+and
+
+$$
+\bsig(\bu)=2\mu\beps(\bu)+\lambda\tr(\beps(\bu))\bI,
+\qquad
+\mu=\frac{E}{2(1+\nu)},\qquad
+\lambda=\frac{E\nu}{(1+\nu)(1-2\nu)},
+$$
+
+where $\bI$ is the $2\times2$ identity tensor.
+
+For either specimen, define
+
+$$
+\Gam_u=\{0.16\}\times(0,0.08),
+\qquad
+\Gam_p=\{0\}\times(0.02,0.06),
+\qquad
+\Gam_f=\partial\Om\setminus(\Gam_u\cup\Gam_p).
+$$
+
+The receiver segment is $\Gam_r=\Gam_p$.
+For $0<t\le t_f=45\ \mu\mathrm s$, solve
+
+$$
+\begin{aligned}
+\rho\ddot{\bu}-\divg\bsig(\bu)&=\bm0&&\text{in }\Om,\\
+\bu&=\bm0&&\text{on }\Gam_u,\\
+\bsig(\bu)\bn&=p(t)\bm e_1&&\text{on }\Gam_p,\\
+\bsig(\bu)\bn&=\bm0&&\text{on }\Gam_f,
+\end{aligned}
+\qquad \bm e_1=(1,0)^T,
+$$ {#eq-a7-ultrasonic-strong}
+
+with initial conditions $\bu(\bx,0)=\dot{\bu}(\bx,0)=\bm0$.
+The pulse is
+
+$$
+p(t)=
+\begin{cases}
+p_0\sin(2\pi t/\tau)\sin^2(\pi t/\tau),&0\le t\le\tau,\\
+0,&t>\tau,
+\end{cases}
+\qquad
+p_0=10^6\ \mathrm{Pa},\quad \tau=10\ \mu\mathrm s.
+$$ {#eq-a7-pulse}
+
+Four triangular meshes are supplied in the assignment's
+[meshes folder](https://github.com/CEADpx/finite-element-methods/tree/main/assignments/assignment-07/meshes): intact and void meshes at coarse and fine
+resolutions. Do not generate a new mesh.
+Use continuous $P_1$ displacement fields and the mass form $m$ derived in
+Problem 1. Do not replace the assembled mass matrix by a diagonal matrix.
+
+Central difference requires $\Delta t<2/\omega_{\max}$, where
+$\omega_{\max}$ is the largest natural angular frequency of the FE system.
+Conservative limits for the supplied mesh pairs are
+$0.118\ \mu\mathrm s$ for the coarse pair and
+$0.089\ \mu\mathrm s$ for the fine pair.
+Use the time steps specified below.
+
+## Receiver signal and detection criterion
+
+Let $u_{h,1}$ be the horizontal displacement component. The receiver signal
+is the average horizontal velocity on $\Gam_r$. Compute it at $t_n$ from
+
+$$
+s_h^n=\frac{1}{|\Gam_r|}
+\int_{\Gam_r}
+\frac{u_{h,1}^{n+1}-u_{h,1}^{n-1}}{2\Delta t}\,\ds,
+\qquad
+|\Gam_r|=0.04\ \mathrm m,
+$$ {#eq-a7-receiver}
+
+for $n=1,\ldots,N_t-1$, with $s_h^0=0$.
+This value belongs to $t_n$, although its calculation uses the new
+displacement at $t_{n+1}$.
+
+Denote the intact and void signals by $s_{\mathrm I}^n$ and $s_{\mathrm V}^n$.
+Use the intact **coarse-mesh** signal at $\Delta t=0.05\ \mu\mathrm s$,
+denoted by $s_{\mathrm{I,ref}}^n$, to define one reference amplitude for all
+comparisons:
+
+$$
+S_{\mathrm{inc}}=\max_{0\le t_n\le\tau}|s_{\mathrm{I,ref}}^n|.
+$$
+
+For each intact/void pair computed on the same mesh level and time grid,
+calculate
+
+$$
+D=\frac{
+\displaystyle\max_{18\ \mu\mathrm s\le t_n\le40\ \mu\mathrm s}
+|s_{\mathrm V}^n-s_{\mathrm I}^n|}
+{S_{\mathrm{inc}}}.
+$$ {#eq-a7-detection}
+
+For this assignment, take the void to be detectable if $D\ge0.05$.
+
+## 1. Implement the central-difference solver (30 marks)
+
+Complete the notebook's mass and elastic forms and its simulation routine.
+Implement the time-step forms, initialization, and algorithm derived in
+Problem 1. Update the prescribed traction at the correct time level.
+Record the receiver signal using @eq-a7-receiver.
+
+First solve both coarse specimens with $\Delta t=0.10\ \mu\mathrm s$.
+Plot the two receiver histories together from $0$ to $t_f-\Delta t$.
+
+## 2. Check the time step (10 marks)
+
+Repeat both coarse-specimen calculations with
+$\Delta t=0.05\ \mu\mathrm s$.
+For each specimen, overlay the two signals over $18$--$40\ \mu\mathrm s$.
+Report their largest absolute difference in this interval divided by
+$S_{\mathrm{inc}}$.
+You may use $\texttt{np.interp}$ to evaluate the smaller-time-step signal
+at the sample times of the larger-time-step signal.
+
+## 3. Check the mesh (10 marks)
+
+Solve both fine specimens with $\Delta t=0.05\ \mu\mathrm s$.
+On one plot, compare $s_{\mathrm V}-s_{\mathrm I}$ for the coarse and fine
+mesh pairs over $18$--$40\ \mu\mathrm s$, using the
+$0.05\ \mu\mathrm s$ runs for both.
+Report the largest absolute difference between these two curves divided
+by $S_{\mathrm{inc}}$.
+
+Using the supplied plotting routine, show $u_{h,1}$ for both fine
+specimens at $10$, $20$, and $30\ \mu\mathrm s$.
+Use the same color scale for all six panels.
+
+## 4. Assess whether the void is detectable (10 marks)
+
+Tabulate $D$ for the coarse pair at each time step and the fine pair at
+$0.05\ \mu\mathrm s$. State whether each case meets the detection criterion.
+Compare the signal change caused by the void with the changes caused by
+time-step and mesh refinement. Explain whether the numerical results
+support the same detection conclusion.
+
+In the displacement plots, identify the change in wave propagation caused
+by the void that accounts for the returning signal.
