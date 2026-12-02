@@ -56,6 +56,9 @@ Assignment 4 is supported by two executable notebooks:
 See [`assignments/README.md`](assignments/README.md) for assignment rendering
 and notebook-submission instructions.
 
+See [`examples/`](examples/) for worked notebooks on stress concentration,
+steady diffusion, transient heat conduction, and hyperelasticity.
+
 ## Lecture materials and handouts
 
 The topic-based lecture materials in [`lectures/slides/`](lectures/slides/)
