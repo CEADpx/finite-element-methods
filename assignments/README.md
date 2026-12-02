@@ -1,11 +1,11 @@
 # Assignments
 
-- [Assignment 1: Mathematical Foundations](assignment-01/assignment-01.qmd)
-- [Assignment 2: Mathematical Foundations](assignment-02/assignment-02.qmd)
-- [Assignment 3: Variational Formulations and Energy Principles](assignment-03/assignment-03.qmd)
-- [Assignment 4: Finite Element Computation in One and Two Dimensions](assignment-04/assignment-04.qmd)
-- [Assignment 5: Adaptive Refinement of a Mounting Bracket](assignment-05/notebooks/problem1.ipynb)
-- [Assignment 6: Identify a Silicone Material by Indentation](assignment-06/notebooks/problem1.ipynb)
+- [Assignment 1: Mathematical Foundations](assignment-01/assignment-01.qmd) — [Solutions](assignment-01/assignment-01-solutions.ipynb)
+- [Assignment 2: Mathematical Foundations](assignment-02/assignment-02.qmd) — [Solutions](assignment-02/assignment-02-solutions.ipynb)
+- [Assignment 3: Variational Formulations and Energy Principles](assignment-03/assignment-03.qmd) — [Solutions](assignment-03/assignment-03-solutions.ipynb)
+- [Assignment 4: Finite Element Computation in One and Two Dimensions](assignment-04/assignment-04.qmd) — Solutions: [Problem 1](assignment-04/notebooks/problem1-solution.ipynb), [Problem 2](assignment-04/notebooks/problem2-solution.ipynb)
+- [Assignment 5: Adaptive Refinement of a Mounting Bracket](assignment-05/notebooks/problem1.ipynb) — [Solution](assignment-05/notebooks/problem1-solution.ipynb)
+- [Assignment 6: Identify a Silicone Material by Indentation](assignment-06/notebooks/problem1.ipynb) — [Solution](assignment-06/notebooks/problem1-solution.ipynb)
 - [Assignment 7: Transient FEM](assignment-07/assignment-07.qmd)
 
 Assignment 7 develops the variational formulation, central-difference time
