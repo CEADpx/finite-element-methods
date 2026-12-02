@@ -146,6 +146,9 @@ discussion.
 | $I_{\mathrm{eff}}=\eta/\norm{u-u_h}_a$ | Effectivity index when the exact energy error is known and nonzero |
 | $\mathcal M$, $\theta$ | Marked element set and selected fraction of the squared estimator in bulk marking |
 | $\bK^e$, $\bF^e$, $\bU^e$ | Element stiffness matrix, load vector, and coefficient vector |
+| $\bm M$, $\bm M^e$ | Assembled and element mass matrices in a transient problem |
+| $t_n$, $\Delta t$, $N_t$ | Time at step index $n$, time-step size, and number of time steps |
+| $\bU^n$ | Finite element coefficient vector at time $t_n$ |
 | $\bK\bU=\bF$ | Representative assembled algebraic system |
 | $\bR=\bF-\bK\bU$ | Algebraic residual vector for a linear problem, using external minus internal force |
 | $\bm r_p=-\bR_p$ | Support reactions at prescribed degrees of freedom |

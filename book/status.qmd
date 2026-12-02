@@ -22,12 +22,12 @@ consistency with later chapters.
 - **[Chapter 8: A Posteriori Error Estimation and Adaptive Finite Elements](chapters/08-aposteriori-adaptivity.qmd#sec-aposteriori-adaptivity)**
 - **[Chapter 9: Nonlinear Finite Element Methods](chapters/11-nonlinear-fem.qmd#sec-nonlinear-fem)**
 
-## Yet to be started
-
-The material through a posteriori error estimation and adaptivity has been
-covered in the course. The following chapters still contain placeholders:
+## In progress
 
 - **[Chapter 10: Transient Finite Element Methods](chapters/12-transient-fem.qmd#sec-transient-fem)**
+
+## Yet to be started
+
 - **[Chapter 11: PDE-Constrained Optimization](chapters/13-pde-constrained-optimization.qmd#sec-pde-optimization)**
 
-Last updated: November 9, 2026.
+Last updated: November 29, 2026.
