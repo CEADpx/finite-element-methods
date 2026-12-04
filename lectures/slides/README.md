@@ -6,6 +6,8 @@ Lecture materials are grouped by topic.
 
 - Lecture 1, formulation and direct sensitivities:
   [PDF](pde-constrained-optimization/chapter13_pde_optimization_lecture01.pdf) · [LaTeX](pde-constrained-optimization/chapter13_pde_optimization_lecture01.tex).
+- Independent reading, load calibration in linear elasticity:
+  [PDF](pde-constrained-optimization/chapter13_pde_optimization_reading.pdf) · [LaTeX](pde-constrained-optimization/chapter13_pde_optimization_reading.tex) · [FEniCSx notebook](../../notebooks/optimization/elasticity_load_calibration.ipynb).
 
 ## `transient-fem/`
 

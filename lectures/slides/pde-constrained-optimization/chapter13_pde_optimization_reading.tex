@@ -1,0 +1,406 @@
+\documentclass[11pt,aspectratio=169]{beamer}
+\usepackage{amsmath,amssymb,bm,tikz}
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{headline}{}
+\setbeamertemplate{footline}{\leavevmode\hbox{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.6ex,dp=1.1ex,right]{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber\hspace{0.35cm}
+  \end{beamercolorbox}}}
+\setbeamertemplate{frametitle}{\vspace{0.25cm}\insertframetitle\par\vspace{0.08cm}\hrule}
+\setbeamercolor{normal text}{fg=black,bg=white}
+\setbeamercolor{frametitle}{fg=black,bg=white}
+\setbeamercolor{structure}{fg=black}
+\setbeamersize{text margin left=0.7cm,text margin right=0.7cm}
+
+\newcommand{\dd}{\mathrm d}
+\newcommand{\bu}{\bm u}
+\newcommand{\bv}{\bm v}
+\newcommand{\bz}{\bm z}
+\newcommand{\bp}{\bm p}
+\newcommand{\bmpar}{\bm m}
+\newcommand{\bdir}{\bm d}
+\newcommand{\bsig}{\bm{\sigma}}
+\newcommand{\beps}{\bm{\varepsilon}}
+\newcommand{\Vhzero}{\mathcal V_{h,0}}
+\newcommand{\Uhtrial}{\mathcal U_{h,g_h}}
+
+\begin{document}
+
+\begin{frame}
+\centering\vfill
+{\LARGE\bfseries PDE-Constrained Optimization\par}
+\vspace{0.45cm}
+{\Large Lecture 3: Implementing the Adjoint Method\par}
+\medskip
+{\large Reading: Estimating two loads from end displacements\par}
+\vspace{0.45cm}
+Prashant K. Jha\par
+ME/BME 736\par
+\vfill
+\end{frame}
+
+\section{Adjoint optimization procedure}
+
+\begin{frame}{General procedure: evaluate the objective and adjoint gradient}
+Fix the mesh. On the Dirichlet boundary, trial functions in $\Uhtrial$
+equal $g_h$ and test functions in $\Vhzero$ vanish.
+Given $\bmpar\in\mathbb R^M$:
+\begin{enumerate}
+\item \textbf{State and objective (Lecture 1).} Find $u_h=u_h(\bmpar)\in\Uhtrial$ from
+\[
+R(u_h,\bmpar;v_h)=\ell(\bmpar;v_h)-a(u_h,\bmpar;v_h)=0
+\qquad\text{for all }v_h\in\Vhzero .
+\]
+Evaluate $\widehat J_h(\bmpar)=J(u_h(\bmpar),\bmpar)$.
+\item \textbf{Adjoint (Lecture 2).} With $u_h$ known, find $p_h\in\Vhzero$ from
+\[
+-\delta_u R(u_h,\bmpar;p_h)[z_h]=\delta_u J(u_h,\bmpar;z_h)
+\qquad\text{for all }z_h\in\Vhzero .
+\]
+\item \textbf{Gradient (Lecture 2).} Fix $u_h,p_h$ in the partial variations on the right:
+\[
+\delta\widehat J_h(\bmpar;\bdir)
+=\delta_{\bmpar}J(u_h,\bmpar;\bdir)
++\delta_{\bmpar}R(u_h,\bmpar;p_h)[\bdir]
+=\bigl(\nabla_{\bmpar}\widehat J_h(\bmpar)\bigr)^T\bdir.
+\]
+For gradient component $i$, take $\bdir$ as the $i$th coordinate vector.
+Use the same adjoint solution $p_h$ for all $M$ components.
+The direct method requires a separate state sensitivity for each component.
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{Verify the adjoint gradient with a centered difference}
+At the starting control $\bmpar^0$, compute the gradient by the adjoint
+method on slide~2. Choose a direction $\bdir$ and a small step
+$\varepsilon>0$ for which both
+perturbed controls are admissible. Solve the state equation at each perturbed
+control on the same mesh to evaluate the two objectives. Compare
+\[
+\begin{aligned}
+D_\varepsilon
+&=\frac{\widehat J_h(\bmpar^0+\varepsilon\bdir)
+       -\widehat J_h(\bmpar^0-\varepsilon\bdir)}{2\varepsilon},\\[2pt]
+D_\varepsilon
+&\approx\delta\widehat J_h(\bmpar^0;\bdir)
+=\bigl(\nabla_{\bmpar}\widehat J_h(\bmpar^0)\bigr)^T\bdir .
+\end{aligned}
+\]
+
+This check is separate from the optimization loop.
+\end{frame}
+
+\begin{frame}{Optimization algorithm using the adjoint gradient}
+For unconstrained controls, choose a starting control $\bmpar^0$ and
+a gradient tolerance $\tau>0$. At iteration $k$:
+\begin{enumerate}
+\item Solve the state equation at $\bmpar^k$ and evaluate $\widehat J_h(\bmpar^k)$.
+Solve the adjoint equation and use the formula on slide~2 to compute
+$\bm g^k=\nabla_{\bmpar}\widehat J_h(\bmpar^k)$.
+\item If $\|\bm g^k\|\le\tau$, stop and return $\bmpar^k$.
+Otherwise choose a descent direction $\bdir^k$ with
+$(\bm g^k)^T\bdir^k<0$. Gradient descent uses $\bdir^k=-\bm g^k$,
+as in the scalar update in Lecture~1.
+\item Start with $\alpha_k>0$. Solve the state equation
+at $\bmpar^k+\alpha_k\bdir^k$. If the objective there has not decreased
+from $\widehat J_h(\bmpar^k)$, halve $\alpha_k$ and try again.
+Once the objective decreases, set
+\[
+\bmpar^{k+1}=\bmpar^k+\alpha_k\bdir^k.
+\]
+Repeat from step 1 with the new control.
+\end{enumerate}
+\end{frame}
+
+\section{Cantilever example: estimating the end traction}
+
+\begin{frame}
+\centering\vfill
+{\Large\bfseries Cantilever example: estimating the end traction\par}
+\vfill
+\end{frame}
+
+\begin{frame}{Cantilever geometry, traction, and displacement data}
+The given average displacements on the loaded edge are
+$S_1^\star=0.01136\,\mathrm{mm}$ (horizontal) and
+$S_2^\star=-0.04855\,\mathrm{mm}$ (vertical). Estimate both components
+of the uniform traction.
+
+\medskip
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.58\textwidth}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,line width=0.8pt]
+\draw[fill=gray!8] (0,0) rectangle (5.7,2.28);
+\draw[line width=2pt,blue!65!black] (0,0)--(0,2.28);
+\foreach \y in {0.15,0.4,...,2.2}
+  \draw[blue!65!black] (0,\y)--++(-0.14,-0.13);
+\node[blue!65!black,anchor=south west] at (0,2.43) {$\Gamma_u$: clamped};
+\draw[line width=2pt,orange!75!black] (5.7,0)--(5.7,2.28);
+\node[orange!70!black,anchor=south east] at (5.7,2.43) {$\Gamma_L$: loaded};
+\draw[->,thick,orange!75!black] (5.7,1.14)--(6.45,1.14);
+\node[orange!70!black,right] at (6.45,1.14) {$t_1m_1$};
+\draw[->,thick,orange!75!black] (5.7,0.45)--(5.7,-0.61);
+\node[orange!70!black,right] at (5.7,-0.56) {$t_2m_2$};
+\node at (2.85,1.14) {$100\times40\,\mathrm{mm}$};
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.39\textwidth}
+The left edge $\Gamma_u$ is clamped. Let $\bm e_1$ point right and
+$\bm e_2$ point up. Use $t_1=10\,\mathrm{MPa}$ and
+$t_2=1\,\mathrm{MPa}$ as traction scales.
+For dimensionless controls $\bmpar=(m_1,m_2)^T\in\mathbb R^2$, the uniform
+traction on the right edge $\Gamma_L$ is
+\[
+\overline{\bm t}(\bmpar)=t_1m_1\bm e_1-t_2m_2\bm e_2 .
+\]
+Positive $m_1$ pulls right. Positive $m_2$ pulls down.
+\end{column}
+\end{columns}
+
+\medskip
+The bar control scaled the stiffness. Here the controls scale the prescribed traction.
+\end{frame}
+
+\begin{frame}{Cantilever: strong form and plane-stress law}
+The domain is $\Omega=(0,100)\times(0,40)$ in mm. Let $\bu$ be the
+displacement, $\bsig(\bu)$ the stress, $\bm n$ the outward unit normal,
+and $\Gamma_f$ the top and bottom edges. There is no body force.
+\[
+\begin{aligned}
+-\nabla\cdot\bsig(\bu)&=\bm 0 &&\text{in }\Omega,\\
+\bu&=\bm 0 &&\text{on }\Gamma_u,\\
+\bsig(\bu)\bm n&=\overline{\bm t}(\bmpar) &&\text{on }\Gamma_L,\\
+\bsig(\bu)\bm n&=\bm 0 &&\text{on }\Gamma_f .
+\end{aligned}
+\]
+Let $\beps(\bu)=\tfrac12(\nabla\bu+(\nabla\bu)^T)$ be the small strain,
+$\bm I$ the two-dimensional identity, and $\operatorname{tr}$ the trace.
+Use Young's modulus $E=70{,}000\,\mathrm{MPa}$ and Poisson's ratio $\nu=0.30$.
+\[
+\bsig(\bu)=2\mu\beps(\bu)+\lambda_{\mathrm{ps}}
+\operatorname{tr}(\beps(\bu))\bm I,\qquad
+\mu=\frac{E}{2(1+\nu)},\quad
+\lambda_{\mathrm{ps}}=\frac{E\nu}{1-\nu^2}.
+\]
+\end{frame}
+
+\begin{frame}{Cantilever: finite element residual and state equation}
+Let $\Vhzero$ consist of continuous piecewise-linear vector fields on
+the triangular mesh that vanish at the clamp. This is both the trial
+space and the test space here. Test with
+$\bv_h=(v_{h,1},v_{h,2})^T\in\Vhzero$ and integrate by parts.
+The boundary term is zero on $\Gamma_u$ because $\bv_h=\bm0$,
+and on $\Gamma_f$ because the traction is zero. The residual is
+\[
+R(\bu_h,\bmpar;\bv_h)=\ell(\bmpar;\bv_h)-a(\bu_h,\bv_h),
+\]
+where
+\[
+\begin{aligned}
+a(\bu_h,\bv_h)&=\int_\Omega\bsig(\bu_h):\beps(\bv_h)\,\dd x,\\
+\ell(\bmpar;\bv_h)&=\int_{\Gamma_L}
+  (t_1m_1 v_{h,1}-t_2m_2 v_{h,2})\,\dd s.
+\end{aligned}
+\]
+For a given $\bmpar$, find $\bu_h\in\Vhzero$ by setting
+$R(\bu_h,\bmpar;\bv_h)=0$ for every $\bv_h\in\Vhzero$, as on slide~2.
+The same constant thickness multiplies both forms, so we divide it out.
+The mesh has $30\times12$ rectangles split into 720 triangles.
+\end{frame}
+
+\begin{frame}{Cantilever: objective from the end displacements}
+For the computed displacement $\bu_h=(u_{h,1},u_{h,2})^T$,
+let $S_i$ be the average of component $i$ on $\Gamma_L$,
+whose length is $H=40\,\mathrm{mm}$:
+\[
+S_i(\bu_h)=\frac{1}{H}\int_{\Gamma_L}u_{h,i}\,\dd s,\qquad i=1,2.
+\]
+Let $S_i^\star$ be the given average of displacement component $i$ on
+$\Gamma_L$ (slide~6). Write $\bu_h(\bmpar)$ for the state at $\bmpar$.
+With scales $s_1=0.01\,\mathrm{mm}$ and $s_2=0.04\,\mathrm{mm}$, define
+\[
+J(\bu_h,\bmpar)=\frac12\sum_{i=1}^2
+\left(\frac{S_i(\bu_h)-S_i^\star}{s_i}\right)^2,\qquad
+\widehat J_h(\bmpar)=J\bigl(\bu_h(\bmpar),\bmpar\bigr).
+\]
+Minimize $\widehat J_h$ over $\bmpar\in\mathbb R^2$.
+At fixed $\bu_h$, $J$ has no explicit dependence on $\bmpar$.
+\end{frame}
+
+\begin{frame}{Cantilever: partial variations of $J$ and $R$}
+Take variations with respect to $\bu_h$ in direction $\bz_h\in\Vhzero$
+at fixed $\bmpar$, and with respect to $\bmpar$ in direction
+$\bdir=(d_1,d_2)^T\in\mathbb R^2$ at fixed $\bu_h$.
+The test function $\bv_h\in\Vhzero$ is fixed in both variations of $R$.
+\[
+\begin{aligned}
+\delta_uJ(\bu_h,\bmpar;\bz_h)&=\sum_{i=1}^{2} c_i S_i(\bz_h),
+\qquad c_i=\frac{S_i(\bu_h)-S_i^\star}{s_i^2},\\[7pt]
+\delta_{\bmpar}J(\bu_h,\bmpar;\bdir)&=0,\\[7pt]
+\delta_uR(\bu_h,\bmpar;\bv_h)[\bz_h]&=-a(\bz_h,\bv_h),\\[7pt]
+\delta_{\bmpar}R(\bu_h,\bmpar;\bv_h)[\bdir]
+&=\int_{\Gamma_L}(t_1d_1v_{h,1}-t_2d_2v_{h,2})\,\dd s.
+\end{aligned}
+\]
+Use the definitions of $R$ on slide~8 and $J$ on slide~9 to verify the four formulas.
+\end{frame}
+
+\begin{frame}{Cantilever: derive the adjoint equation}
+Substitute the variations of $R$ and $J$ with respect to $\bu_h$ from
+slide~10 into the adjoint equation on slide~2. Given $\bu_h$, find
+$\bp_h\in\Vhzero$ such that for every $\bz_h=(z_{h,1},z_{h,2})^T\in\Vhzero$,
+\[
+\begin{aligned}
+-\delta_u R(\bu_h,\bmpar;\bp_h)[\bz_h]
+&=\delta_u J(\bu_h,\bmpar;\bz_h)\\[4pt]
+\Longrightarrow\quad a(\bz_h,\bp_h)&=\sum_{i=1}^{2}c_i S_i(\bz_h).
+\end{aligned}
+\]
+Use the symmetry of $a$ and substitute the integral formula for
+$S_i(\bz_h)$ from slide~9:
+\[
+\boxed{a(\bp_h,\bz_h)
+=\int_{\Gamma_L}\frac{c_1z_{h,1}+c_2z_{h,2}}{H}\,\dd s
+\qquad\text{for all }\bz_h\in\Vhzero.}
+\]
+\end{frame}
+
+\begin{frame}{Cantilever: gradient with respect to $m_1$ and $m_2$}
+In the reduced derivative on slide~2, substitute the partial variations
+with respect to $\bmpar$ from slide~10, using
+$\bv_h=\bp_h=(p_{h,1},p_{h,2})^T$ in $\delta_{\bmpar}R$:
+\[
+\begin{aligned}
+\delta\widehat J_h(\bmpar;\bdir)
+&=\delta_{\bmpar}J(\bu_h,\bmpar;\bdir)
++\delta_{\bmpar}R(\bu_h,\bmpar;\bp_h)[\bdir]\\
+&=d_1 t_1\int_{\Gamma_L}p_{h,1}\,\dd s
+  -d_2 t_2\int_{\Gamma_L}p_{h,2}\,\dd s .
+\end{aligned}
+\]
+Because $\delta\widehat J_h(\bmpar;\bdir)
+=(\nabla_{\bmpar}\widehat J_h(\bmpar))^T\bdir$, the coefficients of $d_1$
+and $d_2$ give the two entries of the gradient:
+\[
+\nabla_{\bmpar}\widehat J_h(\bmpar)=
+\begin{bmatrix}
+ t_1\displaystyle\int_{\Gamma_L}p_{h,1}\,\dd s\\[11pt]
+-t_2\displaystyle\int_{\Gamma_L}p_{h,2}\,\dd s
+\end{bmatrix}.
+\]
+The minus sign comes from the downward traction for positive $m_2$.
+\end{frame}
+
+\section{FEniCSx implementation and results}
+
+\begin{frame}
+\centering\vfill
+{\Large\bfseries FEniCSx implementation and results\par}
+\vfill
+\end{frame}
+
+\begin{frame}{FEniCSx: evaluate the objective and adjoint gradient}
+Companion notebook:
+\href{https://github.com/CEADpx/finite-element-methods/blob/main/notebooks/optimization/elasticity_load_calibration.ipynb}{%
+  \textcolor{blue!65!black}{\texttt{elasticity\_load\_calibration.ipynb}}}.
+
+\medskip
+Use the bilinear form $a$ from slide~8 and the clamped boundary condition
+in both calls to \texttt{LinearProblem}. The measure \texttt{ds\_load}
+integrates on $\Gamma_L$.
+\begin{enumerate}
+\setlength{\itemsep}{0.55em}
+\item \textbf{State and objective.} Set the two control values in \texttt{ell}
+and call \texttt{state\_problem.solve()}. Integrate the computed displacement
+components on $\Gamma_L$ and divide by $H$ to obtain $S_1$ and $S_2$.
+Use these averages to evaluate $\widehat J_h$.
+\item \textbf{Adjoint.} Compute $c_i=(S_i-S_i^\star)/s_i^2$. The form
+\texttt{adjoint\_load} uses these coefficients on $\Gamma_L$.
+Call \texttt{adjoint\_problem.solve()} to get $\bp_h$.
+\item \textbf{Gradient.} Integrate $t_1p_{h,1}$ and $-t_2p_{h,2}$ on
+$\Gamma_L$. Return the objective and the two gradient entries from
+\texttt{objective\_and\_gradient}.
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{Cantilever: gradient check at the starting controls}
+Take starting controls $\bmpar^0=(0.30,0.60)^T$, direction
+$\bdir=(1,-1)^T/\sqrt2$, and perturbation size $\varepsilon=10^{-4}$.
+Solve the state equation at each perturbed control to evaluate the centered
+difference from slide~3. Compare it with the adjoint result:
+\[
+\begin{aligned}
+\delta\widehat J_h(\bmpar^0;\bdir)
+&=\bigl(\nabla_{\bmpar}\widehat J_h(\bmpar^0)\bigr)^T\bdir
+\approx -0.2792311149,\\[3pt]
+D_\varepsilon
+&=\frac{\widehat J_h(\bmpar^0+\varepsilon\bdir)
+-\widehat J_h(\bmpar^0-\varepsilon\bdir)}{2\varepsilon}
+\approx -0.2792311149 .
+\end{aligned}
+\]
+The state is linear in the controls, so $\widehat J_h$ is quadratic.
+The quadratic terms cancel in the numerator, making the centered difference
+exact for this objective in exact arithmetic. The computed difference
+$|D_\varepsilon-\delta\widehat J_h(\bmpar^0;\bdir)|$ is $9.62\times10^{-13}$.
+\end{frame}
+
+\begin{frame}[fragile]{Gradient descent: compute the search direction}
+Solve the state and adjoint equations at $\bmpar^k$ to evaluate
+$\widehat J_h(\bmpar^k)$ and $\bm g^k$. If the gradient norm is above the
+tolerance, use the direction $\bdir^k=-\bm g^k$.
+\begin{verbatim}
+m = m0.copy()
+tolerance = 1e-8
+max_updates = 100
+for k in range(max_updates + 1):
+    value, gradient = objective_and_gradient(m)
+    gradient_norm = np.linalg.norm(gradient)
+    if gradient_norm <= tolerance:
+        break
+    direction = -gradient
+\end{verbatim}
+The next slide continues inside the loop. The notebook stops with an error
+if the tolerance is not met after 100 updates.
+\end{frame}
+
+\begin{frame}[fragile]{Gradient descent: choose the step size}
+Try $\alpha=1$ first. Halve it until the trial control gives a smaller
+objective. Each trial requires only the state equation.
+\begin{verbatim}
+    alpha = 1.0
+    while True:
+        trial = m + alpha * direction
+        if objective(trial) < value:
+            m = trial
+            break
+        alpha *= 0.5
+\end{verbatim}
+Once a step is accepted, the outer loop computes the next gradient.
+The notebook stops with an error if the step size falls below $10^{-12}$.
+\end{frame}
+
+\begin{frame}{Cantilever: estimated traction and predicted displacements}
+In the notebook run (slide~14), gradient descent gave
+$\bmpar\approx(0.800323,1.250030)^T$ after 10 accepted updates.
+The estimated traction components were
+$(8.0032,-1.2500)^T\,\mathrm{MPa}$.
+The reduced objective decreased from $0.4513$ to $1.63\times10^{-17}$,
+and the final gradient norm was $7.99\times10^{-9}$.
+\begin{center}
+\begin{tabular}{lrrr}
+\hline
+ & Initial & Observed & Fitted\\
+\hline
+Mean horizontal displacement (mm) & 0.00426 & 0.01136 & 0.01136\\
+Mean vertical displacement (mm)   & $-0.02331$ & $-0.04855$ & $-0.04855$\\
+\hline
+\end{tabular}
+\end{center}
+Agreement at these two observations does not by itself validate the
+constitutive law or the assumed uniform traction.
+\end{frame}
+
+\end{document}
