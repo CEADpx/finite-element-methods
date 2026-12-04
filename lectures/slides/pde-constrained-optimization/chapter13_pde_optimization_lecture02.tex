@@ -1,0 +1,484 @@
+\documentclass[11pt,aspectratio=169]{beamer}
+\usepackage{amsmath,amssymb,bm,tikz}
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{headline}{}
+\setbeamertemplate{footline}{\leavevmode\hbox{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.6ex,dp=1.1ex,right]{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber\hspace{0.35cm}
+  \end{beamercolorbox}}}
+\setbeamertemplate{frametitle}{\vspace{0.25cm}\insertframetitle\par\vspace{0.08cm}\hrule}
+\setbeamercolor{normal text}{fg=black,bg=white}
+\setbeamercolor{frametitle}{fg=black,bg=white}
+\setbeamercolor{structure}{fg=black}
+\setbeamersize{text margin left=0.7cm,text margin right=0.7cm}
+
+\newcommand{\Vzero}{\mathcal V_0}
+\newcommand{\Vhzero}{\mathcal V_{h,0}}
+\newcommand{\Utrial}{\mathcal U_g}
+\newcommand{\Mad}{\mathcal M_{\mathrm{ad}}}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\bmpar}{\bm m}
+\newcommand{\bdir}{\bm d}
+
+\begin{document}
+
+\begin{frame}
+\centering\vfill
+{\LARGE\bfseries PDE-Constrained Optimization\par}
+\vspace{0.45cm}
+{\Large Lecture 2: Direct and Adjoint Sensitivities\par}
+\vspace{0.45cm}
+Prashant K. Jha\par
+ME/BME 736\par
+\medskip
+\textit{December 8, 2026}
+\vfill
+\end{frame}
+
+\begin{frame}{Lecture outline}
+\begin{enumerate}
+\item Finish the direct sensitivity calculation for the axial bar.
+\item Derive the adjoint equation and use it to compute the same slope.
+\item Check the gradient with a centered difference and try a new modulus.
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{The direct sensitivity equation}
+Lecture 1 ended with the chain rule for $\widehat J$. To evaluate its
+state term, we first need the sensitivity $w$.
+\begin{itemize}
+\item In control direction $\bdir$, set $\bmpar_\epsilon=\bmpar+\epsilon\bdir$
+and $u_\epsilon=u(\bmpar_\epsilon)$, with $u=u(\bmpar)$.
+\item The sensitivity is $w=\left.\dd u_\epsilon/\dd\epsilon\right|_{\epsilon=0}$.
+It lies in $\Vzero$ because the Dirichlet data are fixed.
+\end{itemize}
+For any fixed $v\in\Vzero$, the state solve gives
+$R(u_\epsilon,\bmpar_\epsilon;v)=0$. Assuming $R$ is differentiable,
+apply the same chain rule as for $J$:
+\[
+\begin{aligned}
+0&=\left.\frac{\dd}{\dd\epsilon}R(u_\epsilon,\bmpar_\epsilon;v)\right|_{\epsilon=0}\\
+ &=\delta_u R(u,\bmpar;v)[w]+\delta_{\bmpar}R(u,\bmpar;v)[\bdir].
+\end{aligned}
+\]
+Move the control derivative to the right to obtain a linear equation
+for $w\in\Vzero$ at the known state $u$ and control $\bmpar$:
+\[
+\boxed{\delta_u R(u,\bmpar;v)[w]
+=-\delta_{\bmpar}R(u,\bmpar;v)[\bdir]\qquad \forall v\in\Vzero.}
+\]
+Assume this equation has a unique solution.
+\end{frame}
+
+\begin{frame}{The bar: check the sensitivity against the exact solution}
+Recall the bar of length $L$ and cross-sectional area $A$ from Lecture 1:
+\begin{itemize}
+\item Fixed at $x=0$, with end force $\overline P=10\,\mathrm{kN}$ at $x=L$.
+\item Young's modulus $E=mE_{\mathrm{ref}}$ for dimensionless $m>0$,
+with $E_{\mathrm{ref}}A/L=10\,\mathrm{kN/mm}$.
+\end{itemize}
+The exact displacement is $u(x;m)=\overline P x/(mE_{\mathrm{ref}}A)$.
+In direction $d=1$, differentiate with respect to $m$ at fixed $x$:
+\[
+w(x)=\frac{\partial u(x;m)}{\partial m}
+=-\frac{\overline P x}{m^2 E_{\mathrm{ref}}A}
+=-\frac{u(x;m)}{m}.
+\]
+Use the bar variations from Lecture 1, slides~14 and~15, in the direct
+sensitivity equation:
+\[
+-mE_{\mathrm{ref}}A\int_0^L w'v'\,\dd x
+=E_{\mathrm{ref}}A\int_0^L u'v'\,\dd x
+\qquad \forall v\in\Vzero.
+\]
+For $w=-u/m$, we have $w(0)=0$ and $-mw'=u'$, so this function satisfies
+the sensitivity equation for every $v\in\Vzero$. Its unique solution is
+$w(x)=-u(x;m)/m$.
+\end{frame}
+
+\begin{frame}{The bar: evaluate the reduced derivative}
+The measured tip displacement is $u_{\mathrm{obs}}=0.8\,\mathrm{mm}$.
+Recall $J(u,m)=\tfrac12[(u(L)-u_{\mathrm{obs}})/u_{\mathrm{obs}}]^2$ and
+$\widehat J(m)=J(u(m),m)$.
+\medskip
+
+At fixed $u$, $J$ does not depend on $m$, so $\delta_m J(u,m;1)=0$.
+Use the chain rule from Lecture~1, equation~(4), in direction $d=1$:
+\[
+\begin{aligned}
+\delta\widehat J(m;1)
+  &=\delta_u J(u,m;w)+\underbrace{\delta_m J(u,m;1)}_{0}\\
+  &=\frac{u(L)-u_{\mathrm{obs}}}{u_{\mathrm{obs}}^2}\,w(L).
+\end{aligned}
+\]
+At $m=1$, the exact solution gives $u(L)=1.0\,\mathrm{mm}$ and
+$w(L)=-u(L)/m=-1.0\,\mathrm{mm}$.
+This gives $\delta\widehat J(1;1)=(1.0-0.8)(-1.0)/0.8^2=-0.3125$.
+\medskip
+
+The computed tip displacement is too large. A small increase in $m$
+stiffens the bar and reduces the mismatch.
+\end{frame}
+
+\begin{frame}{The direct method with several controls}
+Let $w_i$ solve the direct sensitivity equation in direction $\bm e_i$,
+the $i$th coordinate vector. The chain rule gives component $i$:
+\[
+(\nabla_{\bmpar}\widehat J)_i
+=\delta_u J(u,\bmpar;w_i)+\delta_{\bmpar}J(u,\bmpar;\bm e_i).
+\]
+The state $u$ is shared, but the right-hand side can change with $i$.
+For $M$ controls, the gradient generally needs $M$ sensitivity solves
+after the state solve.
+
+\medskip
+On a fixed mesh, use the FE state $u_h$ and solve for $w_{h,i}$ in the
+FE test space $\Vhzero\subset\Vzero$:
+\[
+\delta_u R(u_h,\bmpar;v_h)[w_{h,i}]
+=-\delta_{\bmpar}R(u_h,\bmpar;v_h)[\bm e_i]
+\qquad\forall v_h\in\Vhzero.
+\]
+Can we compute the gradient without solving for a sensitivity in each direction?
+\end{frame}
+
+\begin{frame}{The Lagrangian at the solved state}
+\begin{itemize}
+\item \textbf{Vary the control:} $\bmpar_\epsilon=\bmpar+\epsilon\bdir$,
+with $\bmpar$ interior to $\Mad\subseteq\mathbb R^M$ and $\bdir\in\mathbb R^M$.
+\item \textbf{Keep the Dirichlet data fixed:} $u_\epsilon=u(\bmpar_\epsilon)$
+belongs to $\Utrial$ and tests $v\in\Vzero$ vanish on that boundary.
+\end{itemize}
+The state equation holds for each small $\epsilon$:
+\[
+R(u_\epsilon,\bmpar_\epsilon;v)
+=\ell(\bmpar_\epsilon;v)-a(u_\epsilon,\bmpar_\epsilon;v)=0
+\qquad\forall v\in\Vzero.
+\]
+Define the Lagrangian
+$\mathcal L(u,\bmpar,p):=J(u,\bmpar)+R(u,\bmpar;p)$.
+Take $v=p$ in the state equation for any fixed multiplier $p\in\Vzero$:
+\begin{equation}
+\label{eq:opt-lagrangian-path}
+\widehat J(\bmpar_\epsilon)=J(u_\epsilon,\bmpar_\epsilon)
++\underbrace{R(u_\epsilon,\bmpar_\epsilon;p)}_{0}
+=\mathcal L(u_\epsilon,\bmpar_\epsilon,p).
+\end{equation}
+Since \eqref{eq:opt-lagrangian-path} holds for any fixed $p$, we can choose
+its value at the base control after differentiating.
+\end{frame}
+
+\begin{frame}{Differentiate the Lagrangian identity}
+Assume the state map, $J$, and $R$ are differentiable. Hold $p$ fixed
+and differentiate \eqref{eq:opt-lagrangian-path} at $\epsilon=0$ using
+the chain rule on both $J$ and $R$:
+\begin{itemize}
+\item State direction: $w=\left.\dd u_\epsilon/\dd\epsilon\right|_{\epsilon=0}
+\in\Vzero$, since the Dirichlet data are fixed.
+\item Control direction: $\left.\dd\bmpar_\epsilon/\dd\epsilon\right|_{\epsilon=0}
+=\bdir$.
+\end{itemize}
+\[
+\begin{aligned}
+\delta\widehat J(\bmpar;\bdir)
+&:=\left.\frac{\dd}{\dd\epsilon}\widehat J(\bmpar_\epsilon)\right|_{\epsilon=0}\\
+&=\left.\frac{\dd}{\dd\epsilon}
+\bigl[J(u_\epsilon,\bmpar_\epsilon)+R(u_\epsilon,\bmpar_\epsilon;p)\bigr]
+\right|_{\epsilon=0}\\
+&=\delta_u J(u,\bmpar;w)+\delta_u R(u,\bmpar;p)[w]\\
+&\quad+\delta_{\bmpar}J(u,\bmpar;\bdir)+\delta_{\bmpar}R(u,\bmpar;p)[\bdir].
+\end{aligned}
+\]
+The first two terms in the result contain the state sensitivity $w$.
+So far, $p$ is any fixed member of $\Vzero$.
+\end{frame}
+
+\begin{frame}{Which terms do we want to cancel?}
+\textbf{The two residual derivatives.}
+For any fixed $p\in\Vzero$, the state equation gives
+$R(u_\epsilon,\bmpar_\epsilon;p)=0$ for each small $\epsilon$.
+Differentiate this identity at $\epsilon=0$:
+\[
+0=\left.\frac{\dd}{\dd\epsilon}R(u_\epsilon,\bmpar_\epsilon;p)\right|_{\epsilon=0}
+=\delta_u R(u,\bmpar;p)[w]+\delta_{\bmpar}R(u,\bmpar;p)[\bdir].
+\]
+Removing this zero sum from slide~8 gives the direct formula:
+\[
+\delta\widehat J(\bmpar;\bdir)
+=\delta_u J(u,\bmpar;w)+\delta_{\bmpar}J(u,\bmpar;\bdir).
+\]
+\textbf{The two terms containing $w$.}
+Instead, keep all four terms and choose $p$ so that
+\[
+\delta_u J(u,\bmpar;w)+\delta_u R(u,\bmpar;p)[w]=0.
+\]
+Then only the two control derivatives at fixed $u$ and $p$ remain.
+\end{frame}
+
+\begin{frame}{Choose the adjoint}
+The condition on slide~9 involves $w$. We want to determine $p$
+without solving for $w$ in each control direction $\bdir$.
+\medskip
+
+Every such $w$ belongs to $\Vzero$. Let $z$ be any state variation in
+$\Vzero$, and choose $p\in\Vzero$ so the state terms cancel for every $z$:
+\[
+\delta_u J(u,\bmpar;z)+\delta_u R(u,\bmpar;p)[z]=0
+\qquad\forall z\in\Vzero.
+\]
+Moving the residual derivative to the other side gives the
+\textbf{adjoint equation}:
+\begin{equation}
+\label{eq:opt-adjoint}
+\boxed{-\delta_u R(u,\bmpar;p)[z]=\delta_u J(u,\bmpar;z)
+       \qquad\forall z\in\Vzero.}
+\end{equation}
+\begin{itemize}
+\item The equation is linear in $p$ because $R$ is linear in its test
+function. Assume it has a unique solution.
+\item There is no $\bdir$ in \eqref{eq:opt-adjoint}. Use the same $p$ for
+every direction at the given $(u,\bmpar)$.
+\end{itemize}
+
+{\footnotesize See Hinze et al., \emph{Optimization with PDE Constraints},
+Sec.~1.6.4, for the reduced Lagrangian derivation.}
+\end{frame}
+
+\begin{frame}{Evaluate the gradient}
+Since $w\in\Vzero$, take $z=w$ in \eqref{eq:opt-adjoint}:
+\[
+\delta_u J(u,\bmpar;w)+\delta_u R(u,\bmpar;p)[w]=0.
+\]
+In the derivative on slide~8, replace the sum of the first two terms by zero:
+\begin{equation}
+\label{eq:opt-reduced-derivative}
+\boxed{\delta\widehat J(\bmpar;\bdir)
+=\delta_{\bmpar}J(u,\bmpar;\bdir)
++\delta_{\bmpar}R(u,\bmpar;p)[\bdir].}
+\end{equation}
+The column gradient satisfies
+$\delta\widehat J(\bmpar;\bdir)=(\nabla_{\bmpar}\widehat J)^T\bdir$.
+Take $\bdir=\bm e_i$ in \eqref{eq:opt-reduced-derivative} to get
+\[
+(\nabla_{\bmpar}\widehat J)_i
+=\delta_{\bmpar}J(u,\bmpar;\bm e_i)
++\delta_{\bmpar}R(u,\bmpar;p)[\bm e_i].
+\]
+Hold the same computed $u$ and $p$ fixed for all $M$ components.
+\end{frame}
+
+\begin{frame}{State, adjoint, and gradient}
+\begin{enumerate}
+\item \textbf{State.} Given $\bmpar$, find $u\in\Utrial$ such that
+\[
+a(u,\bmpar;v)=\ell(\bmpar;v)\qquad\forall v\in\Vzero.
+\]
+\item \textbf{Adjoint.} With $u$ and $\bmpar$ known, find $p\in\Vzero$ such that
+\[
+-\delta_u R(u,\bmpar;p)[z]=\delta_u J(u,\bmpar;z)
+\qquad\forall z\in\Vzero.
+\]
+\item \textbf{Gradient.} Use the total variation \eqref{eq:opt-reduced-derivative}.
+Hold $u,p$ fixed in $\delta_{\bmpar}J$ and $\delta_{\bmpar}R$:
+\[
+\begin{aligned}
+\delta\widehat J(\bmpar;\bdir)
+&=\delta_{\bmpar}J(u,\bmpar;\bdir)+\delta_{\bmpar}R(u,\bmpar;p)[\bdir]\\
+&=\bigl(\nabla_{\bmpar}\widehat J(\bmpar)\bigr)^T\bdir.
+\end{aligned}
+\]
+Set $\bdir=\bm e_i$ to read off each component of the gradient:
+\[
+g_i=\delta\widehat J(\bmpar;\bm e_i),\quad i=1,\ldots,M,
+\qquad \nabla_{\bmpar}\widehat J(\bmpar)=(g_1,\ldots,g_M)^T.
+\]
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{State and adjoint forms for the axial bar}
+\textbf{State problem.} Find $u\in\Vzero=\{v\in H^1(0,L):v(0)=0\}$
+such that $a(u,m;v)=\ell(v)$ for every $v\in\Vzero$, with
+\[
+a(u,m;v)=\int_0^L mE_{\mathrm{ref}}A\,u'v'\,\dd x,\qquad
+\ell(v)=\overline P\,v(L).
+\]
+Primes denote derivatives with respect to $x$.
+\medskip
+
+\textbf{Adjoint problem.} To find $p\in\Vzero$ from \eqref{eq:opt-adjoint},
+insert $u+sz$ with $z\in\Vzero$ into $R=\ell-a$.
+The load is fixed and $a$ is linear in $u$, so
+\[
+R(u+sz,m;p)-R(u,m;p)=-s\,a(z,m;p).
+\]
+Divide by $s$ and let $s\to0$: $-\delta_uR(u,m;p)[z]=a(z,m;p)$.
+With the objective variation from Lecture~1, slide~14,
+\eqref{eq:opt-adjoint} becomes
+\[
+a(z,m;p)=\delta_u J(u,m;z)
+=\frac{u(L)-u_{\mathrm{obs}}}{u_{\mathrm{obs}}^2}\,z(L)
+\qquad\forall z\in\Vzero.
+\]
+\end{frame}
+
+\begin{frame}{The bar: solve the continuous adjoint equation}
+At a given $m$, the state $u$ is known. Let
+$c=(u(L)-u_{\mathrm{obs}})/u_{\mathrm{obs}}^2$ be the coefficient of
+$z(L)$ in the adjoint equation. Expanding $a(z,m;p)$ gives
+\[
+mE_{\mathrm{ref}}A\int_0^L p'z'\,\dd x=c\,z(L)
+\qquad\forall z\in\Vzero.
+\]
+Since $z(0)=0$, we have $z(L)=\int_0^L z'\,\dd x$. Substitute on the
+right and bring the terms into one integral:
+\[
+\int_0^L \bigl(mE_{\mathrm{ref}}A\,p'-c\bigr)z'\,\dd x=0
+\qquad\forall z\in\Vzero.
+\]
+Taking $p'=c/(mE_{\mathrm{ref}}A)$ makes the integrand zero for every $z$.
+Integrate and impose $p(0)=0$ to obtain the unique adjoint:
+\[
+p(x)=\frac{c}{mE_{\mathrm{ref}}A}\,x.
+\]
+\end{frame}
+
+\begin{frame}{The bar: evaluate the adjoint at \(m=1\)}
+Use the state already found on slides~4--5:
+$u(x;1)=(1.0\,\mathrm{mm})x/L$.
+Its tip displacement gives the coefficient $c$ in the adjoint equation:
+\[
+c=\frac{u(L;1)-u_{\mathrm{obs}}}{u_{\mathrm{obs}}^2}
+=\frac{1.0-0.8}{0.8^2}\,\mathrm{mm}^{-1}
+=0.3125\,\mathrm{mm}^{-1}.
+\]
+Substitute $c$ and $E_{\mathrm{ref}}A/L=10\,\mathrm{kN/mm}$ into
+the adjoint solution from slide~14:
+\[
+p(x)=\frac{c}{E_{\mathrm{ref}}A/L}\,\frac{x}{L}
+=(0.03125\,\mathrm{kN}^{-1})\frac{x}{L}.
+\]
+\end{frame}
+
+\begin{frame}{The bar: compute the gradient at \(m=1\)}
+Take $d=1$ in the total variation from slide~12. Hold $u$ and $p$ fixed:
+\begin{itemize}
+\item $J$ has no explicit dependence on $m$, so $\delta_m J(u,m;1)=0$.
+\item In $R=\ell-a$, $\ell(p)$ is fixed. In $a(u,m;p)$ on slide~13,
+$m$ multiplies the integral.
+\end{itemize}
+\[
+\delta\widehat J(m;1)=\delta_m J(u,m;1)+\delta_m R(u,m;p)[1]
+=-E_{\mathrm{ref}}A\int_0^L u'p'\,\dd x.
+\]
+At $m=1$, the fields on slide~15 have constant slopes $u'=u(L;1)/L$
+and $p'=p(L)/L$. Substituting these into the integral gives
+\[
+\begin{aligned}
+\delta\widehat J(1;1)
+&=-E_{\mathrm{ref}}A\,L\,\frac{u(L;1)}{L}\frac{p(L)}{L}
+=-\frac{E_{\mathrm{ref}}A}{L}\,u(L;1)\,p(L)\\
+&=-(10\,\mathrm{kN/mm})(1.0\,\mathrm{mm})(0.03125\,\mathrm{kN}^{-1})
+=-0.3125 .
+\end{aligned}
+\]
+Thus $\nabla_m\widehat J(1)=\delta\widehat J(1;1)=-0.3125$,
+as on slide~5, without a solve for $w$.
+\end{frame}
+
+\begin{frame}{Check the adjoint with a centered difference}
+Choose a nonzero direction $\bdir$ and a step $\epsilon>0$ so that
+both controls $\bmpar\pm\epsilon\bdir$ are admissible.
+\begin{enumerate}
+\item Compute $\delta\widehat J(\bmpar;\bdir)$ with the adjoint at $\bmpar$.
+\item Solve the state equation at each of $\bmpar+\epsilon\bdir$ and
+$\bmpar-\epsilon\bdir$. Use the two states to evaluate $\widehat J$
+at those controls.
+\item Form the centered difference and compare it with the adjoint value:
+\[
+\begin{aligned}
+D_\epsilon &=
+\frac{\widehat J(\bmpar+\epsilon\bdir)-\widehat J(\bmpar-\epsilon\bdir)}
+{2\epsilon},\\[3pt]
+D_\epsilon &\approx \delta\widehat J(\bmpar;\bdir).
+\end{aligned}
+\]
+\end{enumerate}
+If $\widehat J$ has three continuous derivatives along $\bdir$, the
+centered-difference error is $O(\epsilon^2)$. Very small steps can amplify
+state-solve and rounding errors.
+\end{frame}
+
+\begin{frame}{Check the slope for the axial bar}
+At $m=1$ in direction $d=1$, the adjoint gives
+$\delta\widehat J(1;1)=-0.3125$.
+The exact state gives $u(L;m)=(1.0\,\mathrm{mm})/m$.
+Substitute this and $u_{\mathrm{obs}}=0.8\,\mathrm{mm}$ into $J$:
+\[
+\widehat J(m)=\frac12\left(\frac{1.25}{m}-1\right)^2 .
+\]
+For $\epsilon=0.10$, the two controls are $1.1$ and $0.9$, so
+\[
+D_{0.10}=\frac{\widehat J(1.1)-\widehat J(0.9)}{0.20}
+\approx\frac{0.00929752-0.07561728}{0.20}\approx-0.331599 .
+\]
+\begin{center}
+\begin{tabular}{rcc}
+$\epsilon$ & $D_\epsilon$ & $|D_\epsilon-\delta\widehat J(1;1)|$\\[2pt]
+$0.1000$ & $-0.331599$ & $1.910\times10^{-2}$\\
+$0.0500$ & $-0.317209$ & $4.709\times10^{-3}$\\
+$0.0250$ & $-0.313673$ & $1.173\times10^{-3}$\\
+$0.0125$ & $-0.312793$ & $2.931\times10^{-4}$
+\end{tabular}
+\end{center}
+Halving $\epsilon$ reduces the error by about a factor of four,
+consistent with $O(\epsilon^2)$.
+\end{frame}
+
+\begin{frame}{Try a new modulus}
+The reduced slope at $m=1$ is negative, so a small increase in $m$
+reduces the objective.
+\begin{enumerate}
+\item Take a gradient step of size $0.32$:
+\[
+m_{\mathrm{trial}}=1-0.32(-0.3125)=1.1.
+\]
+\item Solve the state equation at $m_{\mathrm{trial}}$ to get
+$u(L;1.1)=(1\,\mathrm{mm})/1.1$.
+\item Compare the objective before and after the step:
+\[
+\begin{aligned}
+\widehat J(1)&=\frac12\left(\frac{1.0-0.8}{0.8}\right)^2=0.03125,\\
+\widehat J(1.1)&=\frac12\left(\frac{1/1.1-0.8}{0.8}\right)^2\approx0.00930.
+\end{aligned}
+\]
+\end{enumerate}
+The step reduces the objective: $\widehat J(1.1)<\widehat J(1)$.
+\end{frame}
+
+\begin{frame}{Direct and adjoint solve counts}
+For one scalar objective with $M$ control variables, count the solves
+needed for the full gradient $\nabla_{\bmpar}\widehat J$ at the current $\bmpar$.
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{l@{\hspace{2em}}r@{\hspace{2em}}r}
+\textbf{Problem solved} & \textbf{Direct} & \textbf{Adjoint}\\
+\hline
+State equation           & $1$ & $1$\\
+Linear sensitivity equations & $M$ & $0$\\
+Linear adjoint equation  & $0$ & $1$\\
+\hline
+\textbf{Total solves}    & $M+1$ & $2$
+\end{tabular}
+\end{center}
+The direct method solves one sensitivity equation per control variable.
+The adjoint method uses the same $p$ to evaluate every gradient component.
+
+These counts exclude extra state solves for a gradient check or a trial control.
+
+\smallskip
+For an implementation, see the reading
+\emph{Estimating two loads from end displacements}.
+\end{frame}
+
+\end{document}
