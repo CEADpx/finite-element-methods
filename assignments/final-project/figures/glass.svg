@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="245" viewBox="0 0 900 245" role="img" aria-labelledby="title desc">
+  <title id="title">Window geometry and layer thicknesses</title>
+  <desc id="desc">Two layers of float glass enclose an aerogel core. Dimension arrows show the core thickness rW and the total glazing thickness W. The sides at x = 0 and x = L are insulated.</desc>
+  <rect width="900" height="245" fill="#fff"/>
+  <g stroke="#344653" stroke-width="1.8">
+    <rect x="128" y="67" width="574" height="31" fill="#e0edf5"/>
+    <rect x="128" y="98" width="574" height="38" fill="#f8edd5"/>
+    <rect x="128" y="136" width="574" height="31" fill="#e0edf5"/>
+    <path d="M710 98H744M710 136H744M736 98V136M710 67H823M710 167H823M815 67V167" fill="none" stroke-width="1.4"/>
+  </g>
+  <g fill="#344653">
+    <path d="M736 99l-4 7h8ZM736 135l-4-7h8Z"/>
+    <path d="M815 68l-4 7h8ZM815 166l-4-7h8Z"/>
+  </g>
+  <path d="M128 67H702" stroke="#8b412a" stroke-width="2.5"/>
+  <path d="M128 167H702" stroke="#245a80" stroke-width="2.5"/>
+  <g font-family="sans-serif" font-size="21" text-anchor="middle" fill="#263741">
+    <text x="415" y="25" fill="#8b412a">Indoor air · 293 K</text>
+    <text x="415" y="51" fill="#8b412a">Γ<tspan baseline-shift="sub" font-size="15">in</tspan>: y = W</text>
+    <text x="415" y="89">Float glass</text>
+    <text x="415" y="124">Aerogel core</text>
+    <text x="415" y="159">Float glass</text>
+    <text x="764" y="124" font-style="italic">rW</text>
+    <text x="838" y="124" font-style="italic">W</text>
+    <text x="128" y="204">x = 0</text>
+    <text x="702" y="204">x = L</text>
+    <text x="128" y="230">Insulated</text>
+    <text x="702" y="230">Insulated</text>
+    <text x="415" y="199" fill="#245a80">Γ<tspan baseline-shift="sub" font-size="15">out</tspan>: y = 0</text>
+    <text x="415" y="230" fill="#245a80">Outdoor air · 263 K</text>
+  </g>
+</svg>

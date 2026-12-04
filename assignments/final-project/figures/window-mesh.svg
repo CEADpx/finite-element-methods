@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="972" height="360" viewBox="0 0 972 360" role="img" aria-labelledby="title desc">
+  <title id="title">Matching points on the fixed mesh and in the window</title>
+  <desc id="desc">Both rectangles have length L. Points A0 through A3 on the left edge of the fixed mesh are at Y = 0, 1, 2 and 3. They correspond to points A0 prime through A3 prime on the left edge of the window at y = 0, s1, s1 + s2 and W. Vertical arrows mark the three window layer thicknesses s1, s2 and s3. Mesh bands B1, B2 and B3 have cell tags 1, 2 and 3; the outdoor and indoor faces have facet tags 1 and 2.</desc>
+  <defs>
+    <marker id="dim-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path d="M0 0L8 4L0 8z" fill="#344653"/>
+    </marker>
+  </defs>
+  <rect width="972" height="360" fill="#fff"/>
+
+  <g stroke="#344653" stroke-width="1.8">
+    <path d="M146 80h244v180H146z" fill="#e0edf5"/>
+    <path d="M146 140h244v60H146z" fill="#f8edd5"/>
+    <path d="M613 80h244v180H613z" fill="#e0edf5"/>
+    <path d="M613 152h244v36H613z" fill="#f8edd5"/>
+  </g>
+  <path d="M146 80H390" stroke="#8b412a" stroke-width="2.3"/>
+  <path d="M146 260H390" stroke="#245a80" stroke-width="2.3"/>
+
+  <g fill="#344653">
+    <circle cx="146" cy="80" r="4.3"/>
+    <circle cx="146" cy="140" r="4.3"/>
+    <circle cx="146" cy="200" r="4.3"/>
+    <circle cx="146" cy="260" r="4.3"/>
+    <circle cx="613" cy="80" r="4.3"/>
+    <circle cx="613" cy="152" r="4.3"/>
+    <circle cx="613" cy="188" r="4.3"/>
+    <circle cx="613" cy="260" r="4.3"/>
+  </g>
+
+  <g fill="none" stroke="#344653">
+    <path d="M146 296v32M390 296v32M613 267v61M857 267v61M864 80h44M864 152h44M864 188h44M864 260h44" stroke-width="1.1"/>
+    <g stroke-width="1.7" marker-start="url(#dim-arrow)" marker-end="url(#dim-arrow)">
+      <path d="M146.5 317H389.5"/>
+      <path d="M613.5 317H856.5"/>
+      <path d="M900 81V151"/>
+      <path d="M900 153V187"/>
+      <path d="M900 189V259"/>
+    </g>
+  </g>
+
+  <g font-family="sans-serif" font-size="23" text-anchor="middle" fill="#263741">
+    <g font-size="26" font-weight="600">
+      <text x="268" y="31">Fixed mesh</text>
+      <text x="735" y="31">Window layers</text>
+    </g>
+    <text x="268" y="65" font-size="22" fill="#8b412a">Indoor face · facet tag 2</text>
+    <text x="268" y="286" font-size="22" fill="#245a80">Outdoor face · facet tag 1</text>
+
+    <g text-anchor="end" font-size="21">
+      <text x="130" y="87"><tspan font-style="italic">A</tspan><tspan baseline-shift="sub" font-size="15">3</tspan>: <tspan font-style="italic">Y</tspan> = 3</text>
+      <text x="130" y="147"><tspan font-style="italic">A</tspan><tspan baseline-shift="sub" font-size="15">2</tspan>: <tspan font-style="italic">Y</tspan> = 2</text>
+      <text x="130" y="207"><tspan font-style="italic">A</tspan><tspan baseline-shift="sub" font-size="15">1</tspan>: <tspan font-style="italic">Y</tspan> = 1</text>
+      <text x="130" y="267"><tspan font-style="italic">A</tspan><tspan baseline-shift="sub" font-size="15">0</tspan>: <tspan font-style="italic">Y</tspan> = 0</text>
+      <text x="598" y="87"><tspan font-style="italic">A</tspan>′<tspan dx="-2" baseline-shift="sub" font-size="15">3</tspan>: <tspan font-style="italic">y</tspan> = <tspan font-style="italic">W</tspan></text>
+      <text x="598" y="159"><tspan font-style="italic">A</tspan>′<tspan dx="-2" baseline-shift="sub" font-size="15">2</tspan>: <tspan font-style="italic">y</tspan> = <tspan font-style="italic">s</tspan><tspan baseline-shift="sub" font-size="15">1</tspan> + <tspan font-style="italic">s</tspan><tspan baseline-shift="sub" font-size="15">2</tspan></text>
+      <text x="598" y="195"><tspan font-style="italic">A</tspan>′<tspan dx="-2" baseline-shift="sub" font-size="15">1</tspan>: <tspan font-style="italic">y</tspan> = <tspan font-style="italic">s</tspan><tspan baseline-shift="sub" font-size="15">1</tspan></text>
+      <text x="598" y="267"><tspan font-style="italic">A</tspan>′<tspan dx="-2" baseline-shift="sub" font-size="15">0</tspan>: <tspan font-style="italic">y</tspan> = 0</text>
+    </g>
+
+    <text x="268" y="117"><tspan font-style="italic">B</tspan><tspan baseline-shift="sub" font-size="16">3</tspan> · cell tag 3</text>
+    <text x="268" y="177"><tspan font-style="italic">B</tspan><tspan baseline-shift="sub" font-size="16">2</tspan> · cell tag 2</text>
+    <text x="268" y="237"><tspan font-style="italic">B</tspan><tspan baseline-shift="sub" font-size="16">1</tspan> · cell tag 1</text>
+    <text x="735" y="123">Float glass</text>
+    <text x="735" y="177">Aerogel</text>
+    <text x="735" y="231">Float glass</text>
+    <g text-anchor="start">
+      <text x="916" y="123"><tspan font-style="italic">s</tspan><tspan baseline-shift="sub" font-size="16">3</tspan></text>
+      <text x="916" y="177"><tspan font-style="italic">s</tspan><tspan baseline-shift="sub" font-size="16">2</tspan></text>
+      <text x="916" y="231"><tspan font-style="italic">s</tspan><tspan baseline-shift="sub" font-size="16">1</tspan></text>
+    </g>
+    <text x="268" y="346" font-style="italic">L</text>
+    <text x="735" y="346" font-style="italic">L</text>
+  </g>
+</svg>

@@ -1,0 +1,46 @@
+# Window mesh note {#sec-window-mesh}
+
+@fig-window-mesh shows how the fixed mesh maps to the window. The horizontal
+coordinate is unchanged ($x=X$), so both rectangles have length $L$. Each
+marked point $A_i$ maps to $A_i'$. Band $B_i$, which spans $i-1<Y<i$,
+maps linearly to the corresponding window layer of thickness $s_i$.
+Changing $r$ moves the two layer interfaces on the right and leaves the
+mesh on the left unchanged.
+
+![The fixed mesh and its corresponding layers in the window.](figures/window-mesh.svg){#fig-window-mesh width=91%}
+
+**Conductivity integral.** The mesh coordinate $Y$ is dimensionless. Use
+the layer thicknesses $s_i$ in metres:
+
+$$
+s_1=s_3=\frac{(1-r)W}{2},\qquad s_2=rW.
+$$
+
+Use the conductivity of layer $i$ for $k$ in band $B_i$. Write $T$ and
+the test function $v$ in mesh coordinates in the conductivity integral:
+
+$$
+a_{\mathrm{cond}}(T,r;v)=
+\sum_{i=1}^{3}\int_{B_i} k\left(
+ s_i\frac{\partial T}{\partial X}\frac{\partial v}{\partial X}
+ +\frac{1}{s_i}\frac{\partial T}{\partial Y}\frac{\partial v}{\partial Y}
+\right)\dd X\,\dd Y.
+$$
+
+Use the facet tags in @fig-window-mesh for the indoor and outdoor integrals.
+On those faces, $\dd s=\dd X$ since $X=x$.
+
+**Thickness factors.** In band $i$, $\dd y=s_i\,\dd Y$ through the layers
+and $\dd x=\dd X$ along the window. Thus
+
+$$
+\frac{\partial T}{\partial y}=\frac{1}{s_i}\frac{\partial T}{\partial Y},
+\qquad
+\frac{\partial v}{\partial y}=\frac{1}{s_i}\frac{\partial v}{\partial Y},
+\qquad
+\dd x\,\dd y=s_i\,\dd X\,\dd Y.
+$$
+
+The area factor is $s_i$ in both terms. Each vertical derivative adds a
+factor of $1/s_i$, so the vertical term has the net factor
+$s_i(1/s_i)^2=1/s_i$.

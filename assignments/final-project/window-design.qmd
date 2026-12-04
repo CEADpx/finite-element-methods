@@ -1,0 +1,185 @@
+---
+title: "Final Project: Window Design"
+subtitle: "ME/BME 736 — Advanced Finite Element Methods"
+author: "Prashant K. Jha"
+format:
+  html:
+    embed-resources: true
+    format-links: false
+    toc: false
+  pdf: default
+---
+
+The window shown in @fig-window-section has three layers. The top and bottom
+layers are made of inexpensive float glass and have equal thickness. The
+middle layer is made of aerogel, which costs more but provides better thermal
+insulation. Model the window cross-section as a two-dimensional rectangle
+with fixed length $L=0.275\,\mathrm{m}$ and total thickness $W=8\,\mathrm{mm}$.
+
+Your task is to find the aerogel thickness that minimizes the sum of
+material and heating costs. The control is the aerogel fraction $r$, so the
+middle layer has thickness $rW$. For each $r$, solve the steady heat
+equation for the temperature field $T$ and use it to calculate the heat
+loss.
+
+**Before you start.** Read [Lecture 1][opt-lecture-1],
+[Lecture 2][opt-lecture-2], and [Lecture 3][opt-lecture-3] in order.
+They develop the reduced objective, the adjoint formula, and the gradient
+descent algorithm used in this project.
+
+[opt-lecture-1]: https://github.com/CEADpx/finite-element-methods/blob/main/lectures/slides/pde-constrained-optimization/chapter13_pde_optimization_lecture01.pdf
+[opt-lecture-2]: https://github.com/CEADpx/finite-element-methods/blob/main/lectures/slides/pde-constrained-optimization/chapter13_pde_optimization_lecture02.pdf
+[opt-lecture-3]: https://github.com/CEADpx/finite-element-methods/blob/main/lectures/slides/pde-constrained-optimization/chapter13_pde_optimization_reading.pdf
+
+## Geometry and layer thicknesses
+
+The domain is $\Om=(0,L)\times(0,W)$.
+
+![Window layers and boundary labels.](figures/glass.svg){#fig-window-section width=90%}
+
+Each float-glass layer is $(1-r)W/2$ thick. The minimum thickness is 2 mm
+for each float-glass layer and 0.4 mm for the aerogel, so $0.05\le r\le0.50$.
+
+## Governing equations for the window
+
+Let $T$ be the temperature in the solid and $k$ its thermal conductivity.
+
+| Material | Float glass | Aerogel |
+|:---|---:|---:|
+| $k$ ($\mathrm{W/(m\,K)}$) | 0.94 | 0.020 |
+
+Let $\bn$ be the outward unit normal.
+
+| Face | Air temperature (K) | Heat transfer coefficient ($\mathrm{W/(m^2\,K)}$) |
+|:---|---:|---:|
+| Indoor face $\Gamma_{\mathrm{in}}$ | $T_{\mathrm{in}}=293$ | $h_{\mathrm{in}}=8$ |
+| Outdoor face $\Gamma_{\mathrm{out}}$ | $T_{\mathrm{out}}=263$ | $h_{\mathrm{out}}=25$ |
+
+Find $T$ from the steady heat equation and boundary conditions below.
+The boundary labels are shown in @fig-window-section.
+
+$$
+\left\{
+\begin{aligned}
+-\divg(k\grad T)&=0 &&\text{in }\Om,\\
+k\grad T\cdot\bn&=h_{\mathrm{in}}(T_{\mathrm{in}}-T)
+&&\text{on }\Gamma_{\mathrm{in}},\\
+k\grad T\cdot\bn&=h_{\mathrm{out}}(T_{\mathrm{out}}-T)
+&&\text{on }\Gamma_{\mathrm{out}},\\
+k\grad T\cdot\bn&=0 &&\text{at }x=0\text{ and }x=L.
+\end{aligned}
+\right.
+$$
+
+## Design problem
+
+Per metre perpendicular to the $xy$-plane, $Q_{\mathrm{in}}$ is the rate
+of heat transfer into the window and $Q_{\mathrm{out}}$ is the rate out.
+The U-value is the heat loss per unit face area per kelvin of air-temperature
+difference.
+
+$$
+\begin{aligned}
+Q_{\mathrm{in}}(T)&=\int_{\Gamma_{\mathrm{in}}}
+ h_{\mathrm{in}}(T_{\mathrm{in}}-T)\,\dd s,\\
+Q_{\mathrm{out}}(T)&=\int_{\Gamma_{\mathrm{out}}}
+ h_{\mathrm{out}}(T-T_{\mathrm{out}})\,\dd s,\\
+U(T)&=\frac{Q_{\mathrm{out}}(T)}{L(T_{\mathrm{in}}-T_{\mathrm{out}})}.
+\end{aligned}
+$$
+
+Aerogel costs four times as much per unit volume as float glass, giving
+a material cost of $(1-r)+4r=1+3r$. Use $\beta U(T)$ for the heating
+cost, with the weight $\beta$ given below. The objective is
+
+$$
+J(T,r)=1+3r+\beta U(T),\qquad
+\beta=0.50\,\mathrm{m^2\,K/W}.
+$$
+
+Let $T(r)$ be the solution of the heat equation at fraction $r$. Minimize
+the reduced objective
+
+$$
+\widehat J(r)=J(T(r),r)
+\qquad\text{over }0.05\le r\le0.50.
+$$
+
+Write $\widehat J'(r)$ for the derivative and $\delta\widehat J(r;d)$ for
+the directional derivative in a scalar direction $d$:
+
+$$
+\widehat J'(r)=\frac{\dd\widehat J(r)}{\dd r},
+\qquad
+\delta\widehat J(r;d)=
+\left.\frac{\dd}{\dd\epsilon}\widehat J(r+\epsilon d)\right|_{\epsilon=0}.
+$$
+
+## Tasks
+
+1. **Variational forms and partial variations (35 marks).** Use the fixed domain
+   $(0,L)\times(0,3)$ described in the [mesh note](#sec-window-mesh).
+   State the trial and test spaces and derive $a$ and $\ell$ in the residual
+
+   $$
+   R(T,r;v)=\ell(v)-a(T,r;v).
+   $$
+
+   Use the conductivity integral in the note and derive the terms on the
+   indoor and outdoor faces.
+
+   Let $z$ be a temperature variation in the test space and $d\in\R$ a
+   direction for varying $r$. Compute the four partial variations, holding
+   the test function $v$ fixed:
+
+   $$
+   \begin{aligned}
+   &\delta_T J(T,r;z),      &&\delta_r J(T,r;d),\\
+   &\delta_T R(T,r;v)[z],  &&\delta_r R(T,r;v)[d].
+   \end{aligned}
+   $$
+
+2. **State and adjoint equations (15 marks).** For a given $r$, write the
+   state equation in terms of $R$. Use the partial variations from Task 1
+   and Lecture 2 to write the adjoint equation for $p$ and express
+   $\delta\widehat J(r;d)$ in terms of $T$, $r$, and $p$. Set $d=1$ to
+   obtain $\widehat J'(r)$.
+3. **Finite element check (20 marks).** Import `glass_mesh` from
+   `project_setup.py` and call `domain, cell_tags, facet_tags = glass_mesh()`
+   once. Use continuous piecewise-linear elements on this mesh to solve
+   the state and adjoint equations at $r=0.10$.
+
+   Denote the finite element solutions by $T_h(r)$ and $p_h(r)$, and set
+   $\widehat J_h(r)=J(T_h(r),r)$. Report the heat-rate difference
+   $Q_{\mathrm{in}}(T_h)-Q_{\mathrm{out}}(T_h)$ and compute
+   $\widehat J_h'(0.10)$ using your formula from Task 2. Check your
+   implementation against $\widehat J_h'(0.10)\approx -1.32833$.
+4. **Optimize the aerogel thickness (30 marks).** Use gradient descent from
+   Lecture 3, starting at $r^0=0.10$. At iteration $k$, solve for $T_h(r^k)$
+   and $p_h(r^k)$ to compute $g^k=\widehat J_h'(r^k)$. Start each iteration
+   with $\alpha=1$ and keep each trial within the allowed interval:
+
+   $$
+   r_{\mathrm{trial}}
+   =\min\{0.50,\max\{0.05,\ r^k-\alpha g^k\}\}.
+   $$
+
+   If $|r_{\mathrm{trial}}-r^k|\le 10^{-6}$ for $\alpha=1$, stop.
+   Otherwise, solve the state equation at $r_{\mathrm{trial}}$. If
+   $\widehat J_h(r_{\mathrm{trial}})<\widehat J_h(r^k)$, accept the trial
+   as $r^{k+1}$ and start the next iteration. If not, halve $\alpha$,
+   recompute $r_{\mathrm{trial}}$, and solve the state equation again.
+   Plot $\widehat J_h(r^k)$ against
+   iteration number. Report the final $r$, all three layer thicknesses,
+   the U-value, and the reduced objective.
+
+## Submission
+
+Submit a PDF report and a FEniCSx notebook that reproduces the results.
+Keep `project_setup.py` beside the notebook. Use one process and work in
+watts, metres, and kelvin. Restart the kernel and run all cells before
+submitting.
+
+{{< pagebreak >}}
+
+{{< include _window-mesh-note.qmd >}}
